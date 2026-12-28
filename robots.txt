@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://avtodizel16.ru/sitemap.xml
+Sitemap: https://fireshafii.github.io/sitemap.xml
