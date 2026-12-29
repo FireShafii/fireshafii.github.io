@@ -1,7 +1,8 @@
-/* Festive mode — evening Christmas market, matte glass and the real recording.
+/* Festive mode — clean night fields, the market photo inside the central glass,
+   canvas snow and the real recording.
    State: localStorage "festive_mode" ("1" default; "0" = off),
-          localStorage "festive_snow_level" (10..100, default 60, <=45 on phones).
-   The background, pine and ornaments are local files in assets/festive/.
+          localStorage "festive_snow_level" (15..130, default 65).
+   The forest, ornaments and photo are local files in assets/festive/.
    "Spirit of the Season" plays from the local MP3 and starts only on a click. */
 (function () {
   'use strict';
@@ -9,21 +10,14 @@
   var STORAGE_KEY = 'festive_mode';
   var SNOW_KEY = 'festive_snow_level';
   var SNOW_VERSION_KEY = 'festive_snow_version';
-  var SNOW_VERSION = '2';
-  var SNOW_MIN = 10;
-  var SNOW_MAX = 100;
-  var SNOW_MOBILE_MAX = 45;
-  var SNOW_DEFAULT = 60;
+  var SNOW_VERSION = '3';
+  var SNOW_MIN = 15;
+  var SNOW_MAX = 130;
+  var SNOW_DEFAULT = 65;
   var SNOW_COUNT = SNOW_DEFAULT;
   var MUSIC_FILE = 'spirit-of-the-season.mp3';
   var MUSIC_VOLUME = 0.55;
   var PHOTO_PAGE = 'https://commons.wikimedia.org/wiki/File:2025_Krak%C3%B3w_jarmark_bo%C5%BConarodzeniowy_13.jpg';
-
-  var FLAKE_SVG =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">' +
-      '<path d="M12 1.5v21M2.9 6.75l18.2 10.5M2.9 17.25l18.2-10.5"/>' +
-      '<path d="M12 5.1 9.6 3M12 5.1l2.4-2.1M12 18.9l-2.4 2.1M12 18.9l2.4 2.1M5.8 8.4 5.2 5.4M5.8 8.4 3.1 7.9M18.2 15.6l.6 3M18.2 15.6l2.7.5M5.8 15.6l-2.7.5M5.8 15.6l-.6 3M18.2 8.4l.6-3M18.2 8.4l2.7-.5"/>' +
-    '</svg>';
 
   var I18N = {
     ru: {
@@ -119,7 +113,6 @@
   var musicPlaying = false;
   var snowLevel = SNOW_DEFAULT;
   var snowRenderedCount = 0;
-  var snowRenderedMobile = null;
 
   function f(value) {
     return Number(value).toFixed(2);
@@ -253,8 +246,9 @@
       );
     }
     out += '<div class="festive-spruce__snow" style="background-image:' + snow.join(',') + '"></div>';
+    out += '<div class="festive-spruce__garland"></div>';
 
-    var palette = ['#FFF6DE', '#FFE4A8', '#FFD27A', '#FF8A70', '#E6F3FF'];
+    var palette = ['#FFF6DE', '#FFE4A8', '#FFD27A', '#FFC15A', '#FFE9B8'];
     var lights = '';
     for (var l = 0; l < tiers.length; l++) {
       for (var m = 0; m < 2; m++) {
@@ -306,79 +300,224 @@
   }
 
   function buildSideMarkup() {
-    return (
-      '<div class="festive-side__veil"></div>' +
-      buildSpruceMarkup() +
-      '<div class="festive-branch"></div>' +
-      '<div class="festive-sprig festive-sprig--one"></div>' +
-      '<div class="festive-sprig festive-sprig--two"></div>' +
-      '<div class="festive-swag"></div>' +
-      '<div class="festive-ornament festive-ornament--gold"></div>' +
-      '<div class="festive-ornament festive-ornament--ruby"></div>' +
-      '<div class="festive-ornament festive-ornament--gold festive-ornament--small"></div>' +
-      '<div class="festive-side__shade"></div>'
-    );
+    return buildSpruceMarkup();
   }
 
-  /* ---------- B. three-layer snow ---------- */
-  function snowLimitForWidth(width) {
-    return (Number(width) || 0) < 768 ? SNOW_MOBILE_MAX : SNOW_MAX;
+  /* ---------- B. Canvas snow: 40% far dots, 40% fluffy mid flakes, 20% carved near snowflakes. ---------- */
+  var SNOWFX = {
+    canvas: null,
+    ctx: null,
+    flakes: [],
+    count: 0,
+    width: 0,
+    height: 0,
+    dpr: 1,
+    running: false,
+    raf: 0,
+    last: 0,
+    time: 0,
+    rand: seededRandom(0x5F10)
+  };
+
+  function snowLimitForWidth() {
+    return SNOW_MAX;
   }
 
-  function buildSnowMarkup(mobile, count) {
-    var total = clamp(count === undefined || count === null ? SNOW_DEFAULT : Number(count), SNOW_MIN, mobile ? SNOW_MOBILE_MAX : SNOW_MAX);
-    if (!isFinite(total)) total = SNOW_DEFAULT;
+  function buildSnowParticles(count) {
+    var total = clamp(Number(count) || SNOW_DEFAULT, SNOW_MIN, SNOW_MAX);
+    var farCount = Math.floor(total * 0.4);
+    var midCount = Math.floor(total * 0.4);
+    var nearCount = total - farCount - midCount;
+    var width = SNOWFX.width || 1440;
+    var height = SNOWFX.height || 900;
     var rand = seededRandom(0x5F10);
-    var flakes = '';
+    var out = [];
+    var i;
 
-    for (var i = 0; i < total; i++) {
-      var mod = i % 5;
-      var near = mod === 4;
-      var mid = mod === 2 || mod === 3;
-      var size;
-      var opacity;
-      var blur;
-      var dur;
-      var sway;
-      var z;
-      var kind;
-      if (near) {
-        size = 6 + rand() * 2;
-        opacity = 0.78 + rand() * 0.14;
-        blur = 0.35 + rand() * 0.45;
-        dur = 9 + rand() * 5;
-        sway = 36 + rand() * 32;
-        z = 3;
-        kind = ' festive-snow__flake--near';
-      } else if (mid) {
-        size = 4 + rand() * 1.5;
-        opacity = 0.68 + rand() * 0.18;
-        blur = 0.18 + rand() * 0.34;
-        dur = 13 + rand() * 7;
-        sway = 24 + rand() * 24;
-        z = 2;
-        kind = ' festive-snow__flake--mid';
-      } else {
-        size = 2 + rand();
-        opacity = 0.55 + rand() * 0.2;
-        blur = 0.08 + rand() * 0.24;
-        dur = 20 + rand() * 10;
-        sway = 14 + rand() * 16;
-        z = 1;
-        kind = ' festive-snow__flake--far';
-      }
-      if (mobile) sway *= 0.72;
-      var delay = -rand() * dur;
-      var x = rand() * 100;
-      var svg = near ? '' : FLAKE_SVG;
-
-      flakes +=
-        '<span class="festive-snow__flake' + kind + '" style="--x:' + f(x) + '%;--size:' + f(size) + 'px;--blur:' + f(blur) +
-        'px;--opacity:' + f(opacity) + ';--dur:' + f(dur) + 's;--delay:' + f(delay) + 's;--sway:' + f(sway) + 'px;--z:' + z +
-        '">' + svg + '</span>';
+    for (i = 0; i < farCount; i++) {
+      out.push({
+        kind: 'far',
+        x: rand() * width,
+        y: rand() * height,
+        r: 1.5 + rand(),
+        speed: 12 + rand() * 12,
+        sway: 6 + rand() * 10,
+        swaySpeed: 0.35 + rand() * 0.45,
+        phase: rand() * Math.PI * 2,
+        angle: 0,
+        spin: 0
+      });
     }
+    for (i = 0; i < midCount; i++) {
+      out.push({
+        kind: 'mid',
+        x: rand() * width,
+        y: rand() * height,
+        r: 3 + rand() * 1.5,
+        speed: 22 + rand() * 18,
+        sway: 12 + rand() * 18,
+        swaySpeed: 0.4 + rand() * 0.5,
+        phase: rand() * Math.PI * 2,
+        angle: 0,
+        spin: 0
+      });
+    }
+    for (i = 0; i < nearCount; i++) {
+      out.push({
+        kind: 'near',
+        x: rand() * width,
+        y: rand() * height,
+        r: 6 + rand() * 4,
+        speed: 38 + rand() * 28,
+        sway: 18 + rand() * 26,
+        swaySpeed: 0.5 + rand() * 0.55,
+        phase: rand() * Math.PI * 2,
+        angle: rand() * Math.PI * 2,
+        spin: (0.25 + rand() * 0.5) * (rand() < 0.5 ? -1 : 1)
+      });
+    }
+    return out;
+  }
 
-    return flakes;
+  function resizeSnowCanvas() {
+    var canvas = SNOWFX.canvas || document.getElementById('festive-snow-canvas');
+    if (!canvas) return;
+    SNOWFX.canvas = canvas;
+    var width = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1440);
+    var height = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 900);
+    var dpr = Math.max(1, Number(window.devicePixelRatio) || 1);
+    SNOWFX.width = width;
+    SNOWFX.height = height;
+    SNOWFX.dpr = dpr;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    var ctx = canvas.getContext('2d');
+    SNOWFX.ctx = ctx;
+    if (ctx) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (SNOWFX.count) SNOWFX.flakes = buildSnowParticles(SNOWFX.count);
+    }
+  }
+
+  function setSnowCount(count) {
+    SNOWFX.count = clamp(count, SNOW_MIN, SNOW_MAX);
+    if (SNOWFX.ctx) SNOWFX.flakes = buildSnowParticles(SNOWFX.count);
+  }
+
+  function drawSnowBranch(ctx, distance, length) {
+    ctx.beginPath();
+    ctx.moveTo(0, -distance);
+    ctx.lineTo(-length, -distance - length * 0.62);
+    ctx.moveTo(0, -distance);
+    ctx.lineTo(length, -distance - length * 0.62);
+    ctx.stroke();
+  }
+
+  function drawNearSnowflake(ctx, flake, x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(flake.angle);
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+    ctx.shadowBlur = 6;
+    ctx.shadowColor = 'rgba(255,255,255,0.6)';
+    ctx.lineWidth = Math.max(0.9, flake.r * 0.11);
+    ctx.lineCap = 'round';
+    for (var arm = 0; arm < 6; arm++) {
+      ctx.save();
+      ctx.rotate(arm * Math.PI / 3);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -flake.r);
+      ctx.stroke();
+      drawSnowBranch(ctx, flake.r * 0.52, flake.r * 0.27);
+      drawSnowBranch(ctx, flake.r * 0.8, flake.r * 0.17);
+      ctx.restore();
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.max(0.9, flake.r * 0.12), 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.95)';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSnow(now) {
+    var ctx = SNOWFX.ctx;
+    if (!ctx || !SNOWFX.running) return;
+    var dt = SNOWFX.last ? (now - SNOWFX.last) / 1000 : 0.016;
+    if (!(dt > 0)) dt = 0.016;
+    dt = Math.min(dt, 0.05);
+    SNOWFX.last = now;
+    SNOWFX.time += dt;
+    var time = SNOWFX.time;
+    var width = SNOWFX.width;
+    var height = SNOWFX.height;
+    ctx.clearRect(0, 0, width, height);
+
+    var flakes = SNOWFX.flakes;
+    for (var i = 0; i < flakes.length; i++) {
+      var flake = flakes[i];
+      flake.y += flake.speed * dt;
+      if (flake.kind === 'near') flake.angle += flake.spin * dt;
+      if (flake.y - flake.r > height + 4) {
+        flake.y = -flake.r - 4;
+        flake.x = SNOWFX.rand() * width;
+        flake.phase = SNOWFX.rand() * Math.PI * 2;
+      }
+      var x = flake.x + Math.sin(time * flake.swaySpeed + flake.phase) * flake.sway;
+      if (flake.kind === 'far') {
+        ctx.save();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(255,255,255,0.7)';
+        ctx.beginPath();
+        ctx.arc(x, flake.y, flake.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (flake.kind === 'mid') {
+        ctx.save();
+        ctx.shadowBlur = 4;
+        ctx.shadowColor = 'rgba(255,255,255,0.6)';
+        ctx.fillStyle = 'rgba(240,248,255,0.85)';
+        ctx.beginPath();
+        ctx.arc(x, flake.y, flake.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else {
+        drawNearSnowflake(ctx, flake, x, flake.y);
+      }
+    }
+  }
+
+  function snowTick(now) {
+    if (!SNOWFX.running) return;
+    drawSnow(now);
+    SNOWFX.raf = window.requestAnimationFrame(snowTick);
+  }
+
+  function startSnow() {
+    if (SNOWFX.running || !SNOWFX.canvas) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!SNOWFX.ctx) resizeSnowCanvas();
+    if (!SNOWFX.ctx) return;
+    SNOWFX.running = true;
+    SNOWFX.last = 0;
+    SNOWFX.raf = window.requestAnimationFrame(snowTick);
+  }
+
+  function stopSnow() {
+    SNOWFX.running = false;
+    if (SNOWFX.raf) {
+      window.cancelAnimationFrame(SNOWFX.raf);
+      SNOWFX.raf = 0;
+    }
+  }
+
+  function initSnowCanvas() {
+    var canvas = document.getElementById('festive-snow-canvas');
+    if (!canvas) return;
+    SNOWFX.canvas = canvas;
+    SNOWFX.count = effectiveSnowLevel();
+    resizeSnowCanvas();
+    if (state) startSnow();
   }
 
   function localStorageGet(key) {
@@ -407,7 +546,7 @@
     if (!isFinite(value)) return SNOW_DEFAULT;
     if (version !== SNOW_VERSION) {
       localStorageSet(SNOW_VERSION_KEY, SNOW_VERSION);
-      if (value === 35) {
+      if (value === 35 || value === 45 || value === 60) {
         localStorageSet(SNOW_KEY, SNOW_DEFAULT);
         return SNOW_DEFAULT;
       }
@@ -416,7 +555,7 @@
   }
 
   function currentSnowMax() {
-    return snowLimitForWidth(window.innerWidth || document.documentElement.clientWidth || 1440);
+    return snowLimitForWidth();
   }
 
   function effectiveSnowLevel() {
@@ -440,31 +579,15 @@
   }
 
   function renderSnow(force) {
-    var snow = document.getElementById('festiveSnow');
-    if (!snow) return;
-    var width = window.innerWidth || document.documentElement.clientWidth || 1440;
-    var mobile = width < 768;
     var count = effectiveSnowLevel();
-    if (!force && snowRenderedCount === count && snowRenderedMobile === mobile) return;
-    var current = snow.childNodes.length;
-    if (!force && snowRenderedMobile === mobile && snowRenderedCount > 0 && current === snowRenderedCount) {
-      if (count > current) {
-        var holder = document.createElement('div');
-        holder.innerHTML = buildSnowMarkup(mobile, count);
-        var nodes = Array.prototype.slice.call(holder.childNodes);
-        for (var i = current; i < count && i < nodes.length; i++) snow.appendChild(nodes[i]);
-      } else if (count < current) {
-        while (snow.childNodes.length > count) snow.removeChild(snow.lastChild);
-      }
-    } else {
-      snow.innerHTML = buildSnowMarkup(mobile, count);
-    }
+    if (!force && snowRenderedCount === count) return;
     snowRenderedCount = count;
-    snowRenderedMobile = mobile;
+    setSnowCount(count);
   }
 
   function updateSnowForViewport() {
     syncSnowControls();
+    resizeSnowCanvas();
     renderSnow(false);
   }
 
@@ -697,15 +820,11 @@
     layer.id = 'festiveLayer';
     layer.setAttribute('aria-hidden', 'true');
     layer.innerHTML =
-      '<div class="festive-bg" id="festiveBg">' +
-        '<div class="festive-bg__photo"></div>' +
-        '<div class="festive-bg__glow">' + buildTwinkleMarkup() + '</div>' +
-        '<div class="festive-bg__vignette"></div>' +
-      '</div>' +
+      '<div class="festive-bg" id="festiveBg"></div>' +
       '<div class="festive-garland" id="festiveGarland"></div>' +
       '<aside class="festive-side festive-side--left" id="festiveSideLeft">' + buildSideMarkup() + '</aside>' +
       '<aside class="festive-side festive-side--right" id="festiveSideRight">' + buildSideMarkup() + '</aside>' +
-      '<div class="festive-snow" id="festiveSnow"></div>';
+      '<canvas class="festive-snow" id="festive-snow-canvas" aria-hidden="true"></canvas>';
 
     document.body.appendChild(layer);
     return layer;
@@ -726,6 +845,7 @@
       syncToggle(true);
       syncPanelAvailability();
       setPanelOpen(true);
+      startSnow();
       return;
     }
     setPanelOpen(!panelOpen);
@@ -739,6 +859,7 @@
     setPanelOpen(false);
     syncPanelAvailability();
     stopMusic();
+    stopSnow();
   }
 
   function handleStorage(event) {
@@ -749,9 +870,11 @@
       syncPanelAvailability();
       if (state) {
         setPanelOpen(false);
+        startSnow();
       } else {
         setPanelOpen(false);
         stopMusic();
+        stopSnow();
       }
       return;
     }
@@ -816,6 +939,7 @@
     applyRootState(state);
     buildLayer();
     buildPanel();
+    initSnowCanvas();
     updateSnowForViewport();
     syncToggle(state);
     syncMusicButton();
@@ -843,13 +967,12 @@
       SNOW_DEFAULT: SNOW_DEFAULT,
       SNOW_MIN: SNOW_MIN,
       SNOW_MAX: SNOW_MAX,
-      SNOW_MOBILE_MAX: SNOW_MOBILE_MAX,
       MUSIC_FILE: MUSIC_FILE,
       MUSIC_VOLUME: MUSIC_VOLUME,
       I18N: I18N,
       parseStoredState: parseStoredState,
       snowLimitForWidth: snowLimitForWidth,
-      buildSnowMarkup: buildSnowMarkup,
+      buildSnowParticles: buildSnowParticles,
       buildTwinkleMarkup: buildTwinkleMarkup,
       buildSideMarkup: buildSideMarkup,
       buildSpruceMarkup: buildSpruceMarkup,
