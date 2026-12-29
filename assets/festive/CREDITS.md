@@ -1,0 +1,11 @@
+# Festive asset credits
+
+- **Background photograph:** [File:2025 Kraków jarmark bożonarodzeniowy 13.jpg](https://commons.wikimedia.org/wiki/File:2025_Krak%C3%B3w_jarmark_bo%C5%BConarodzeniowy_13.jpg) by **Zala**,
+  via Wikimedia Commons,
+  licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The original was cropped
+  to 16:9, slightly darkened, sharpened and converted to WebP for this site.
+- **Pine branches, sprigs, ornaments and Rosa garlands:** procedurally rendered
+  for this project by `tools/fetch_festive_assets.py`; no third-party artwork.
+- **Melody:** “Spirit of the Season” by Alan Silvestri (from *The Polar Express*).
+  The in-page Web Audio arrangement is a short, quiet 3/4 music-box reading for
+  the festive mode; the composition remains the copyright of its owners.

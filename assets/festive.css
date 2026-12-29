@@ -1,28 +1,31 @@
-/* Festive mode — deep-pine / warm-gold studio lighting.
-   Used by /, /en/, /pl/, /de/; state lives on <html> (localStorage: festive_mode). */
+/* Festive mode — a real evening Christmas market behind matte glass.
+   Used by /, /en/, /pl/, /de/; state lives on <html> (localStorage: festive_mode).
+   Decorative files live in assets/festive/ and are referenced relative to this CSS. */
 :root {
   --festive-gold: #F59E0B;
   --festive-gold-soft: #FFE082;
   --festive-cream: #FFF8E1;
   --festive-pine: #0B2219;
   --festive-pine-2: #123527;
+  --festive-glass: rgba(10, 13, 18, 0.78);
+  --festive-hairline: rgba(255, 214, 120, 0.16);
 }
 
 .festive-layer { pointer-events: none; }
 .festive-layer,
 .festive-layer * { pointer-events: none !important; }
 
-/* smooth appearance/disappearance */
+/* Smooth appearance/disappearance of the whole festive scene. */
+.festive-bg,
 .festive-garland,
-.festive-pendant,
 .festive-side,
 .festive-snow {
   opacity: 0;
   visibility: hidden;
   transition: opacity .55s ease, visibility 0s linear .55s;
 }
+html.festive-on .festive-bg,
 html.festive-on .festive-garland,
-html.festive-on .festive-pendant,
 html.festive-on .festive-side,
 html.festive-on .festive-snow {
   opacity: 1;
@@ -30,163 +33,233 @@ html.festive-on .festive-snow {
   transition: opacity .6s ease, visibility 0s linear 0s;
 }
 
-/* A. top "Rosa" garland: a thin wavy thread with dense warm micro-LEDs */
-.festive-garland {
+/* A. Full-screen photograph, slow camera move, amber shimmer and warm vignette. */
+.festive-bg {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 46px;
-  z-index: 9998;
+  inset: 0;
+  z-index: 0;
   overflow: hidden;
+  background: #08090c;
+  pointer-events: none;
 }
-.festive-garland__svg {
+.festive-bg__photo {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image: url("festive/christmas-square.webp");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: #08090c;
+  filter: blur(1.5px) brightness(1.0) saturate(1.08) contrast(1.02);
+  transform-origin: 50% 50%;
+  animation: slowZoom 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.festive-bg__vignette {
   position: absolute;
   inset: 0;
-  display: block;
-  width: 100%;
-  height: 46px;
-  overflow: visible;
+  z-index: 2;
+  background:
+    radial-gradient(ellipse 76% 68% at 50% 45%, transparent 30%, rgba(20, 10, 4, .24) 68%, rgba(7, 4, 2, .66) 100%),
+    linear-gradient(90deg, rgba(5, 3, 2, .42) 0%, transparent 17%, transparent 83%, rgba(5, 3, 2, .42) 100%),
+    linear-gradient(180deg, rgba(5, 3, 2, .26) 0%, transparent 20%, transparent 78%, rgba(5, 3, 2, .32) 100%),
+    radial-gradient(40% 36% at 14% 70%, rgba(255, 150, 55, .12) 0%, transparent 66%),
+    radial-gradient(38% 32% at 86% 66%, rgba(255, 170, 80, .10) 0%, transparent 66%);
 }
-.festive-garland__lights { position: absolute; inset: 0; }
-.festive-garland__wire {
-  fill: none;
-  stroke: rgba(255, 224, 130, 0.32);
-  stroke-width: .8;
-  vector-effect: non-scaling-stroke;
-}
-.festive-garland__wire-glow {
-  fill: none;
-  stroke: rgba(245, 158, 11, 0.12);
-  stroke-width: 5;
-  filter: blur(2px);
-  vector-effect: non-scaling-stroke;
-}
-.festive-light {
+.festive-bg__glow {
   position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+.festive-bg__glow-item {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--size);
+  height: var(--size);
+  margin-left: calc(var(--size) / -2);
+  margin-top: calc(var(--size) / -2);
   border-radius: 50%;
-  background: var(--color, #FFE082);
-  box-shadow:
-    0 0 4px 1px rgba(255,224,130,.72),
-    0 0 10px 3px rgba(245,158,11,.36),
-    0 0 18px 6px rgba(245,158,11,.13);
-  animation: festiveBulb var(--dur, 4s) ease-in-out var(--delay, 0s) infinite;
+  background: radial-gradient(circle at 50% 50%,
+    rgba(255, 228, 166, .58) 0%,
+    rgba(255, 188, 88, .28) 28%,
+    rgba(255, 160, 54, .10) 52%,
+    rgba(255, 150, 40, 0) 72%);
+  filter: blur(18px);
+  mix-blend-mode: screen;
+  opacity: var(--opacity, .4);
+  animation: festiveGlow var(--dur, 9s) ease-in-out var(--delay, 0s) infinite alternate;
   will-change: transform, opacity;
 }
 
-/* right-side hanging thread with a glowing gold drop */
-.festive-pendant {
-  position: fixed;
-  top: 0;
-  right: clamp(14px, 4vw, 72px);
-  width: 34px;
-  height: 150px;
-  z-index: 9998;
-  transform-origin: 50% 0;
-  animation: festiveSway 7.6s ease-in-out infinite;
-}
-.festive-pendant__wire {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: 1px;
-  height: 104px;
-  transform: translateX(-50%);
-  background: linear-gradient(180deg, rgba(255,248,225,0), rgba(255,224,130,.55) 22%, rgba(245,158,11,.55));
-  box-shadow: 0 0 6px rgba(245,158,11,.2);
-}
-.festive-pendant__drop {
-  position: absolute;
-  left: 50%;
-  top: 100px;
-  width: 10px;
-  height: 15px;
-  transform: translateX(-50%);
-  border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
-  background: radial-gradient(circle at 36% 30%, #FFF8E1 0%, #FFE082 28%, #F59E0B 64%, #B45309 100%);
-  box-shadow:
-    0 0 16px 4px rgba(245,158,11,.44),
-    0 0 38px 11px rgba(245,158,11,.16),
-    inset 0 0 4px rgba(255,248,225,.7);
-}
-
-/* B. atmospheric side fields — only outside the 1220px central safe column */
+/* B. Central dark-glass column. main and footer share the same 1180px glass. */
 html.festive-on main {
   position: relative;
   z-index: 2;
-  max-width: 1220px;
+  max-width: 1180px;
   margin-left: auto;
   margin-right: auto;
-  background: rgba(13, 15, 18, 0.72);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  border-left: 1px solid rgba(255, 215, 130, 0.08);
-  border-right: 1px solid rgba(255, 215, 130, 0.08);
+  background: rgba(10, 13, 18, 0.78);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border-left: 1px solid rgba(255, 214, 120, 0.16);
+  border-right: 1px solid rgba(255, 214, 120, 0.16);
+  box-shadow: 0 0 90px rgba(0, 0, 0, .24);
 }
+html.festive-on footer {
+  position: relative;
+  z-index: 2;
+  max-width: 1180px;
+  margin-left: auto;
+  margin-right: auto;
+  background: rgba(10, 13, 18, 0.78);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border-left: 1px solid rgba(255, 214, 120, 0.16);
+  border-right: 1px solid rgba(255, 214, 120, 0.16);
+}
+
+/* C. Side fields: the photograph stays visible, with pine, baubles and a swag. */
 .festive-side {
   position: fixed;
   top: 0;
   bottom: 0;
-  width: calc((100vw - 1220px) / 2);
-  overflow: hidden;
   z-index: 1;
+  width: calc((100vw - 1180px) / 2);
+  overflow: hidden;
   display: none;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
-  mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+  transform-origin: 50% 50%;
 }
 .festive-side--left { left: 0; }
 .festive-side--right { right: 0; transform: scaleX(-1); }
 .festive-side__veil {
   position: absolute;
   inset: 0;
+  z-index: 0;
   background:
-    radial-gradient(125% 74% at 0% 8%, rgba(21,66,46,.74) 0%, rgba(11,34,25,.36) 38%, transparent 72%),
-    radial-gradient(100% 46% at 0% 92%, rgba(18,56,39,.52) 0%, transparent 70%),
-    linear-gradient(180deg, rgba(11,34,25,.36) 0%, transparent 32%, transparent 72%, rgba(11,34,25,.38) 100%);
+    radial-gradient(80% 60% at 0% 18%, rgba(255, 160, 60, .08) 0%, transparent 62%),
+    linear-gradient(90deg, rgba(6, 4, 2, .24) 0%, rgba(6, 4, 2, .04) 30%, transparent 72%, rgba(6, 4, 2, .12) 100%);
 }
-.festive-tree {
+.festive-side__shade {
   position: absolute;
   inset: 0;
+  z-index: 6;
+  background:
+    linear-gradient(180deg, rgba(4, 3, 2, .10) 0%, transparent 24%, transparent 74%, rgba(4, 3, 2, .30) 100%),
+    linear-gradient(90deg, rgba(4, 3, 2, .10) 0%, transparent 22%);
+}
+.festive-branch {
+  position: absolute;
+  top: 22px;
+  left: -30px;
+  z-index: 1;
+  width: clamp(420px, 34vw, 650px);
+  aspect-ratio: 3 / 2;
+  background-image: url("festive/branch-pine.webp");
+  background-repeat: no-repeat;
+  background-position: left top;
+  background-size: contain;
+  opacity: .97;
+}
+.festive-sprig {
+  position: absolute;
+  z-index: 1;
+  background-image: url("festive/branch-sprig.webp");
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: contain;
+  transform-origin: 0% 50%;
+}
+.festive-sprig--one {
+  left: -46px;
+  bottom: 9%;
+  width: clamp(210px, 22vw, 355px);
+  aspect-ratio: 720 / 468;
+  transform: rotate(17deg);
+  opacity: .92;
+}
+.festive-sprig--two {
+  left: -58px;
+  bottom: 34%;
+  width: clamp(150px, 15vw, 245px);
+  aspect-ratio: 720 / 468;
+  transform: rotate(-22deg) scale(.94);
+  opacity: .78;
+}
+.festive-swag {
+  position: absolute;
+  top: 14px;
+  left: 8px;
+  z-index: 2;
+  width: clamp(300px, 30vw, 540px);
+  aspect-ratio: 900 / 260;
+  background-image: url("festive/garland-swag.webp");
+  background-repeat: no-repeat;
+  background-position: left top;
+  background-size: contain;
+  transform-origin: 50% 0;
+  animation: festiveSway 11.5s ease-in-out -4.2s infinite alternate;
+  filter: drop-shadow(0 3px 9px rgba(255, 170, 60, .18));
+}
+.festive-ornament {
+  position: absolute;
+  z-index: 4;
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: contain;
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .42));
+}
+.festive-ornament--gold {
+  top: clamp(170px, 21vh, 250px);
+  left: 5%;
+  width: clamp(74px, 8.2vw, 128px);
+  aspect-ratio: 420 / 620;
+  background-image: url("festive/ornament-gold.webp");
+  animation: festiveSway 9.4s ease-in-out -2.3s infinite alternate;
+}
+.festive-ornament--ruby {
+  top: clamp(308px, 35vh, 430px);
+  left: 22%;
+  width: clamp(62px, 6.8vw, 104px);
+  aspect-ratio: 420 / 620;
+  background-image: url("festive/ornament-ruby.webp");
+  animation: festiveSway 11.2s ease-in-out -5.1s infinite alternate;
+}
+.festive-ornament--small {
+  top: clamp(450px, 51vh, 610px);
+  left: 0;
+  width: clamp(52px, 5.6vw, 90px);
+  animation-duration: 8.4s;
+  animation-delay: -1.2s;
+}
+
+/* D. Thin Rosa garland across the very top edge. */
+.festive-garland {
+  position: fixed;
+  top: -14px;
+  left: 0;
   width: 100%;
-  height: 100%;
-  display: block;
-  opacity: 0.85;
-  overflow: visible;
+  height: 52px;
+  z-index: 9998;
+  background-image: url("festive/garland-rosa.webp");
+  background-repeat: repeat-x;
+  background-position: center top;
+  background-size: auto 52px;
+  filter: drop-shadow(0 2px 7px rgba(255, 170, 60, .32));
   pointer-events: none;
 }
-.festive-tree--far { filter: blur(7px); }
-.festive-tree--front { filter: blur(2.5px); }
-.festive-tree--glow { filter: blur(7px); }
-.festive-tree--accents { opacity: 1; overflow: visible; }
-.festive-ornament {
-  filter: drop-shadow(0 0 5px rgba(245, 158, 11, .32));
-}
-.festive-rosa__bulb,
-.festive-rosa__glow {
-  animation: festiveTwinkle var(--dur, 4s) ease-in-out var(--delay, 0s) infinite;
-}
 
-.festive-bokeh { position: absolute; inset: 0; }
-.festive-bokeh__dot {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: var(--size);
-  height: var(--size);
-  border-radius: 50%;
-  background: radial-gradient(circle at 38% 34%, rgba(255,230,160,.32) 0%, rgba(245, 158, 11, 0.19) 42%, rgba(245,158,11,0) 72%);
-  filter: blur(7px);
-  animation: festiveBreathe var(--dur, 14s) ease-in-out var(--delay, 0s) infinite;
-  will-change: transform, opacity;
-}
-
-/* C. light snow across the page */
+/* E. Light snow across the page. */
 .festive-snow {
   position: fixed;
   inset: 0;
   z-index: 9997;
   overflow: hidden;
+  pointer-events: none;
 }
 .festive-snow__flake {
   position: absolute;
@@ -206,7 +279,7 @@ html.festive-on main {
   height: 100%;
 }
 
-/* compact header toggle next to the language switch */
+/* Compact header toggle next to the language switch. */
 .festive-toggle {
   display: inline-flex;
   align-items: center;
@@ -268,7 +341,7 @@ html.festive-off .festive-toggle__icon {
   opacity: .62;
 }
 
-/* D. snow / melody mini-panel (built by festive.js, opens under the header) */
+/* F. Snow / melody mini-panel (built by festive.js, opens under the header). */
 .festive-panel-toggle {
   display: inline-flex;
   align-items: center;
@@ -473,10 +546,59 @@ html.festive-off .festive-toggle__icon {
   color: #FFF8E1;
   box-shadow: 0 0 24px rgba(245, 158, 11, 0.16), inset 0 1px 0 rgba(255, 248, 225, 0.08);
 }
+.festive-panel__track {
+  display: block;
+  margin-top: 7px;
+  color: rgba(255, 232, 180, 0.66);
+  font-size: 10.5px;
+  line-height: 1.35;
+  letter-spacing: .025em;
+  text-align: center;
+}
+.festive-panel__credit {
+  display: block;
+  width: fit-content;
+  margin: 5px auto 0;
+  color: rgba(255, 232, 180, 0.46);
+  font-size: 10px;
+  line-height: 1.35;
+  text-align: center;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 232, 180, 0.24);
+  text-underline-offset: 2px;
+  transition: color .2s ease;
+}
+.festive-panel__credit:hover { color: rgba(255, 245, 218, 0.9); }
+.festive-panel__credit:focus-visible {
+  outline: 2px solid #FFE082;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.festive-panel__off {
+  display: block;
+  width: 100%;
+  margin-top: 9px;
+  padding: 7px 10px 0;
+  border: 0;
+  border-top: 1px solid rgba(255, 224, 130, 0.10);
+  background: transparent;
+  color: rgba(255, 232, 180, 0.62);
+  font: inherit;
+  font-size: 10.5px;
+  line-height: 1.35;
+  cursor: pointer;
+  transition: color .2s ease;
+}
+.festive-panel__off:hover { color: #FFE6A7; }
+.festive-panel__off:focus-visible {
+  outline: 2px solid #FFE082;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
 html.festive-off .festive-panel,
 html.festive-off .festive-panel-toggle { display: none; }
 
-/* keep the header at 1440/1280 clean; icon-only where the row is tight */
+/* Keep the header clean at compact widths. */
 @media (max-width: 660px), (min-width: 961px) and (max-width: 1180px) {
   .festive-toggle { padding: 7px 10px; }
   .festive-toggle__label { display: none; }
@@ -485,28 +607,43 @@ html.festive-off .festive-panel-toggle { display: none; }
   .logo > span:not(.logo-mark) { display: none; }
 }
 
-@media (min-width: 1280px) {
+/* Side compositions only appear when there is a real side field. */
+@media (min-width: 1200px) {
   .festive-side { display: block; }
 }
-@media (max-width: 767px) {
-  .festive-pendant { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .festive-bg__photo {
+    animation: none !important;
+    transform: scale(1.03);
+  }
+  .festive-bg__glow-item,
+  .festive-garland,
+  .festive-swag,
+  .festive-ornament,
+  .festive-snow__flake { animation: none !important; }
+  .festive-bg__glow-item { opacity: var(--opacity, .4); transform: none; }
+  .festive-snow { display: none; }
+  .festive-panel { animation: none; }
 }
 
-@keyframes festiveTwinkle {
-  0%, 100% { opacity: .38; }
-  50%      { opacity: 1; }
+@keyframes slowZoom {
+  from { transform: scale(1.0); }
+  to   { transform: scale(1.07); }
 }
-@keyframes festiveBulb {
-  0%, 100% { opacity: .55; transform: scale(.82); }
-  50%      { opacity: 1;   transform: scale(1.12); }
+@keyframes festiveGlow {
+  from {
+    opacity: calc(var(--opacity, .4) * .42);
+    transform: translate3d(0, 0, 0) scale(.86);
+  }
+  to {
+    opacity: var(--opacity, .4);
+    transform: translate3d(4px, -5px, 0) scale(1.12);
+  }
 }
 @keyframes festiveSway {
-  0%, 100% { transform: rotate(-1.4deg); }
-  50%      { transform: rotate(1.6deg); }
-}
-@keyframes festiveBreathe {
-  0%, 100% { opacity: .55; transform: scale(.86); }
-  50%      { opacity: .95; transform: scale(1.08); }
+  from { transform: rotate(-1.1deg); }
+  to   { transform: rotate(1.3deg); }
 }
 @keyframes festivePanelIn {
   from { opacity: 0; transform: translateY(-7px) scale(.985); }
@@ -527,19 +664,4 @@ html.festive-off .festive-panel-toggle { display: none; }
     transform: translate3d(var(--sway2, 0px), 112vh, 0) rotate(360deg);
     opacity: 0;
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .festive-light,
-  .festive-pendant,
-  .festive-bokeh__dot,
-  .festive-rosa__bulb,
-  .festive-rosa__glow,
-  .festive-snow__flake { animation: none !important; }
-  .festive-light,
-  .festive-rosa__bulb,
-  .festive-rosa__glow { opacity: 1; transform: none; }
-  .festive-bokeh__dot { opacity: .8; transform: none; }
-  .festive-snow { display: none; }
-  .festive-panel { animation: none; }
 }

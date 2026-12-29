@@ -1,7 +1,8 @@
-/* Festive mode — deep-pine / warm-gold studio lighting.
+/* Festive mode — evening Christmas market, matte glass and a music-box waltz.
    State: localStorage "festive_mode" ("1" default; "0" = off),
           localStorage "festive_snow_level" (10..100, default 35, <=45 on phones).
-   Decorations and the Web Audio melody are generated locally; nothing external is loaded. */
+   The background, pine and ornaments are local files in assets/festive/.
+   The Web Audio melody is synthesized locally and starts only on a click. */
 (function () {
   'use strict';
 
@@ -12,9 +13,10 @@
   var SNOW_MOBILE_MAX = 45;
   var SNOW_DEFAULT = 35;
   var SNOW_COUNT = SNOW_DEFAULT;
-  var TWO_PI = Math.PI * 2;
-  var MASTER_GAIN = 0.12;
-  var BEAT = 0.56;
+  var MASTER_GAIN = 0.13;
+  var NOTE_ATTACK = 0.03;
+  var NOTE_DECAY = 1.4;
+  var PHOTO_PAGE = 'https://commons.wikimedia.org/wiki/File:2025_Krak%C3%B3w_jarmark_bo%C5%BConarodzeniowy_13.jpg';
 
   var FLAKE_SVG =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" aria-hidden="true" focusable="false">' +
@@ -32,9 +34,12 @@
       snowAria: 'Количество снежинок',
       musicOff: '🔇 Мелодия',
       musicOn: '🎵 Играет',
-      musicAriaOff: 'Включить новогоднюю мелодию',
-      musicAriaOn: 'Выключить новогоднюю мелодию',
-      musicTitle: 'Новогодняя мелодия'
+      musicAriaOff: 'Включить мелодию «Spirit of the Season»',
+      musicAriaOn: 'Выключить мелодию «Spirit of the Season»',
+      musicTitle: 'Spirit of the Season',
+      musicMeta: 'Spirit of the Season · Alan Silvestri',
+      photoCredit: 'Фото: Zala · CC BY-SA 4.0',
+      turnOff: 'Выключить новогодний режим'
     },
     en: {
       panelTitle: 'Holiday mood',
@@ -45,9 +50,12 @@
       snowAria: 'Number of snowflakes',
       musicOff: '🔇 Music',
       musicOn: '🎵 Playing',
-      musicAriaOff: 'Play the holiday melody',
-      musicAriaOn: 'Stop the holiday melody',
-      musicTitle: 'Holiday melody'
+      musicAriaOff: 'Play “Spirit of the Season”',
+      musicAriaOn: 'Stop “Spirit of the Season”',
+      musicTitle: 'Spirit of the Season',
+      musicMeta: 'Spirit of the Season · Alan Silvestri',
+      photoCredit: 'Photo: Zala · CC BY-SA 4.0',
+      turnOff: 'Turn off holiday mode'
     },
     pl: {
       panelTitle: 'Świąteczny nastrój',
@@ -58,9 +66,12 @@
       snowAria: 'Liczba płatków śniegu',
       musicOff: '🔇 Muzyka',
       musicOn: '🎵 Gra',
-      musicAriaOff: 'Włącz świąteczną melodię',
-      musicAriaOn: 'Zatrzymaj świąteczną melodię',
-      musicTitle: 'Świąteczna melodia'
+      musicAriaOff: 'Włącz „Spirit of the Season”',
+      musicAriaOn: 'Zatrzymaj „Spirit of the Season”',
+      musicTitle: 'Spirit of the Season',
+      musicMeta: 'Spirit of the Season · Alan Silvestri',
+      photoCredit: 'Zdjęcie: Zala · CC BY-SA 4.0',
+      turnOff: 'Wyłącz tryb świąteczny'
     },
     de: {
       panelTitle: 'Festliche Stimmung',
@@ -71,73 +82,76 @@
       snowAria: 'Anzahl der Schneeflocken',
       musicOff: '🔇 Musik',
       musicOn: '🎵 Läuft',
-      musicAriaOff: 'Weihnachtsmelodie abspielen',
-      musicAriaOn: 'Weihnachtsmelodie stoppen',
-      musicTitle: 'Weihnachtsmelodie'
+      musicAriaOff: '„Spirit of the Season“ abspielen',
+      musicAriaOn: '„Spirit of the Season“ stoppen',
+      musicTitle: 'Spirit of the Season',
+      musicMeta: 'Spirit of the Season · Alan Silvestri',
+      photoCredit: 'Foto: Zala · CC BY-SA 4.0',
+      turnOff: 'Festlichen Modus ausschalten'
     }
   };
 
-  /* six large warm bokeh discs per side */
-  var BOKEH = [
-    { size: 132, x: 18, y: 7, dur: 16.5, delay: -3.2 },
-    { size: 82, x: 64, y: 19, dur: 13.5, delay: -7.4 },
-    { size: 158, x: 14, y: 37, dur: 18.0, delay: -1.8 },
-    { size: 104, x: 58, y: 53, dur: 15.0, delay: -9.1 },
-    { size: 70, x: 36, y: 69, dur: 12.5, delay: -5.6 },
-    { size: 122, x: 48, y: 88, dur: 17.0, delay: -4.4 }
-  ];
-
-  /* exactly four amber/gold ornaments per side */
-  var ORNAMENT_SPECS = [
-    { x: 0.62, y: 0.205, r: 0.19, variant: 0 },
-    { x: 0.42, y: 0.435, r: 0.185, variant: 1 },
-    { x: 0.76, y: 0.64, r: 0.20, variant: 0 },
-    { x: 0.52, y: 0.875, r: 0.175, variant: 1 }
-  ];
-
-  /* warm "Rosa" garland swags woven through the ornaments */
-  var ROSA_SPECS = [
-    { y0: 0.262, y1: 0.305, amp: 0.030, waves: 1.6, phase: 0.2 },
-    { y0: 0.492, y1: 0.548, amp: 0.038, waves: 2.0, phase: 1.5 },
-    { y0: 0.716, y1: 0.786, amp: 0.032, waves: 1.8, phase: 2.7 }
-  ];
+  /* ---------- the waltz: Ab major, 3/4, 108 BPM ----------
+     The tune is a gentle music-box reading of the main "Spirit of the
+     Season" phrase (C–Db–Eb–Ab / Db–Ab–Bb / Ab–C), followed by the
+     eighth-note play-on motif from the score.  Every bar is three beats. */
+  var THEME = {
+    name: 'Spirit of the Season',
+    composer: 'Alan Silvestri',
+    source: 'The Polar Express',
+    meter: '3/4',
+    bpm: 108
+  };
+  var BPM = THEME.bpm;
+  var BEAT = 60 / BPM;
+  var BEATS_PER_BAR = 3;
+  var BARS_IN_LOOP = 18;
 
   var CHORDS = {
-    C: [48, 52, 55],
-    F: [53, 57, 60],
-    G: [55, 59, 62]
+    Ab: { bass: 44, tones: [51, 56, 60], sparkle: [84, 87, 80] },
+    Db: { bass: 49, tones: [56, 61, 65], sparkle: [80, 85, 77] },
+    Bbm7: { bass: 46, tones: [53, 58, 61, 68], sparkle: [82, 85, 80] },
+    Eb: { bass: 51, tones: [58, 63, 67], sparkle: [79, 82, 87] }
   };
 
-  var JINGLE_A = [
-    [64, 1], [64, 1], [64, 2], [64, 1], [64, 1], [64, 2],
-    [64, 1], [67, 1], [60, 1], [62, 1], [64, 3]
-  ];
-  var JINGLE_B = [
-    [65, 1], [65, 1], [65, 1], [65, 1], [65, 1],
-    [64, 1], [64, 1], [64, 1], [64, 1],
-    [62, 1], [62, 1], [64, 1], [62, 2], [67, 3]
-  ];
-  var WISH_A = [
-    [67, 1], [67, 1], [72, 1], [72, 1], [74, 1], [72, 1], [71, 1], [69, 1]
-  ];
-  var WISH_B = [
-    [69, 1], [69, 1], [74, 1], [74, 1], [76, 1], [74, 1], [72, 1], [71, 1]
+  /* [MIDI note, beats, optional velocity].  Each bar sums to 3 beats. */
+  var BARS = [
+    { chord: 'Ab', notes: [[75, 0.5, 0.80], [80, 0.5, 0.80], [84, 0.5, 0.85], [87, 0.5, 0.85], [84, 0.5, 0.80], [80, 0.5, 0.78]] },
+    { chord: 'Db', notes: [[73, 0.5, 0.80], [77, 0.5, 0.80], [80, 0.5, 0.85], [85, 0.5, 0.85], [80, 0.5, 0.80], [77, 0.5, 0.78]] },
+    { chord: 'Ab', notes: [[72, 0.5], [73, 0.5], [75, 1], [80, 1]] },
+    { chord: 'Bbm7', notes: [[73, 1], [80, 1], [70, 1]] },
+    { chord: 'Ab', notes: [[80, 1], [72, 2]] },
+    { chord: 'Ab', notes: [[72, 0.5], [73, 0.5], [75, 1], [80, 1]] },
+    { chord: 'Bbm7', notes: [[73, 1], [80, 1], [70, 1]] },
+    { chord: 'Ab', notes: [[80, 1], [72, 1.5], [75, 0.5]] },
+    { chord: 'Bbm7', kind: 'b', notes: [[75, 0.5], [75, 0.5], [73, 0.5], [72, 0.5], [70, 0.5], [68, 0.5]] },
+    { chord: 'Eb', kind: 'b', notes: [[70, 0.5], [72, 0.5], [75, 0.5], [75, 0.5], [73, 0.5], [72, 0.5]] },
+    { chord: 'Ab', kind: 'b', notes: [[70, 0.5], [68, 0.5], [70, 0.5], [75, 0.5], [75, 0.5], [73, 0.5]] },
+    { chord: 'Db', kind: 'b', notes: [[85, 0.5], [84, 0.5], [82, 0.5], [80, 0.5], [82, 0.5], [84, 0.5]] },
+    { chord: 'Ab', notes: [[72, 0.5], [73, 0.5], [75, 1], [80, 1]] },
+    { chord: 'Bbm7', notes: [[73, 1], [80, 1], [70, 1]] },
+    { chord: 'Ab', notes: [[80, 1], [72, 2]] },
+    { chord: 'Ab', notes: [[72, 0.5], [73, 0.5], [75, 1], [80, 1]] },
+    { chord: 'Bbm7', notes: [[73, 1], [80, 1], [70, 1]] },
+    { chord: 'Ab', notes: [[80, 1], [72, 2]] }
   ];
 
-  /* Jingle Bells + We Wish You a Merry Christmas, 32 beats each. */
-  var TUNES = [
-    {
-      name: 'Jingle Bells',
-      beats: 32,
-      chords: ['C', 'C', 'C', 'F', 'F', 'C', 'G', 'G'],
-      notes: JINGLE_A.concat(JINGLE_B)
-    },
-    {
-      name: 'We Wish You a Merry Christmas',
-      beats: 32,
-      chords: ['C', 'C', 'F', 'C', 'C', 'F', 'G', 'C'],
-      notes: WISH_A.concat(WISH_A, WISH_A, WISH_B)
-    }
+  /* Fourteen soft warm glows; they sit over the photograph and under the glass. */
+  var GLOWS = [
+    { x: 8, y: 63, size: 160, dur: 9.4, delay: -2.1, opacity: 0.46 },
+    { x: 18, y: 51, size: 108, dur: 8.2, delay: -5.0, opacity: 0.38 },
+    { x: 29, y: 75, size: 148, dur: 11.2, delay: -7.3, opacity: 0.42 },
+    { x: 39, y: 61, size: 94, dur: 7.6, delay: -1.5, opacity: 0.36 },
+    { x: 50, y: 79, size: 168, dur: 12.4, delay: -4.2, opacity: 0.42 },
+    { x: 61, y: 57, size: 102, dur: 8.8, delay: -6.0, opacity: 0.34 },
+    { x: 72, y: 69, size: 176, dur: 11.8, delay: -3.3, opacity: 0.44 },
+    { x: 84, y: 59, size: 132, dur: 9.0, delay: -0.8, opacity: 0.40 },
+    { x: 93, y: 72, size: 150, dur: 10.4, delay: -5.5, opacity: 0.42 },
+    { x: 13, y: 86, size: 126, dur: 9.8, delay: -6.4, opacity: 0.36 },
+    { x: 31, y: 91, size: 152, dur: 12.0, delay: -2.7, opacity: 0.34 },
+    { x: 69, y: 90, size: 162, dur: 10.8, delay: -8.1, opacity: 0.38 },
+    { x: 87, y: 84, size: 120, dur: 8.6, delay: -3.9, opacity: 0.36 },
+    { x: 5, y: 35, size: 88, dur: 7.9, delay: -4.7, opacity: 0.30 }
   ];
 
   var AUDIO = {
@@ -170,23 +184,6 @@
       current = (current * 1664525 + 1013904223) >>> 0;
       return current / 4294967296;
     };
-  }
-
-  function smoothPath(points) {
-    if (!points || !points.length) return '';
-    var d = 'M' + f(points[0][0]) + ' ' + f(points[0][1]);
-    for (var i = 0; i < points.length - 1; i++) {
-      var p0 = points[i - 1] || points[i];
-      var p1 = points[i];
-      var p2 = points[i + 1];
-      var p3 = points[i + 2] || p2;
-      var c1x = p1[0] + (p2[0] - p0[0]) / 6;
-      var c1y = p1[1] + (p2[1] - p0[1]) / 6;
-      var c2x = p2[0] - (p3[0] - p1[0]) / 6;
-      var c2y = p2[1] - (p3[1] - p1[1]) / 6;
-      d += ' C' + f(c1x) + ' ' + f(c1y) + ' ' + f(c2x) + ' ' + f(c2y) + ' ' + f(p2[0]) + ' ' + f(p2[1]);
-    }
-    return d;
   }
 
   function parseStoredState(raw) {
@@ -228,411 +225,33 @@
     return I18N[getLocale()];
   }
 
-  /* ---------- A. warm-gold "Rosa" garland across the top ---------- */
-  function buildGarlandSvg(width) {
-    var w = Math.max(280, Math.round(Number(width) || 1440));
-    var mobile = w < 768;
-    var step = mobile ? 14 : 19;
-    var count = Math.max(mobile ? 20 : 36, Math.ceil(w / step));
-    var points = [];
-    var i;
-
-    for (i = 0; i <= count; i++) {
-      var x = (w * i) / count;
-      var y = 9.5 +
-        Math.sin(x / (mobile ? 72 : 96) + 0.5) * (mobile ? 2.4 : 3.4) +
-        Math.sin(x / 34 + 1.2) * (mobile ? 0.5 : 0.8);
-      points.push([x, y]);
-    }
-
-    var wire = smoothPath(points);
-    var rand = seededRandom(0xF3571A);
-    var palette = ['#FFE082', '#FFE082', '#FFF8E1', '#F59E0B'];
-    var lights = '';
-
-    for (i = 0; i < points.length; i++) {
-      var p = points[i];
-      var color = palette[Math.floor(rand() * palette.length)];
-      var radius = (mobile ? 1.0 : 1.2) + rand() * (mobile ? 0.7 : 0.8);
-      if (i % 9 === 3) radius += 0.65;
-      var dur = 3.2 + rand() * 1.8;
-      var delay = ((p[0] / (mobile ? 90 : 130)) + rand() * 0.5) % dur;
-      lights +=
-        '<span class="festive-light" style="left:' + f(p[0] - radius) + 'px;top:' + f(p[1] - radius) + 'px;width:' + f(radius * 2) + 'px;height:' + f(radius * 2) + 'px;--color:' + color + ';--dur:' + f(dur) + 's;--delay:-' + f(delay) + 's"></span>';
-    }
-
-    return '<svg class="festive-garland__svg" viewBox="0 0 ' + w + ' 46" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
-      '<path class="festive-garland__wire-glow" d="' + wire + '"/>' +
-      '<path class="festive-garland__wire" d="' + wire + '"/>' +
-    '</svg>' +
-    '<div class="festive-garland__lights">' + lights + '</div>';
-  }
-
-  /* ---------- B. side evergreens, ornaments, "Rosa" garland, bokeh ---------- */
-  function quadPoint(x0, y0, cx, cy, x1, y1, t) {
-    var u = 1 - t;
-    return [
-      u * u * x0 + 2 * u * t * cx + t * t * x1,
-      u * u * y0 + 2 * u * t * cy + t * t * y1
-    ];
-  }
-
-  function quadTangent(x0, y0, cx, cy, x1, y1, t) {
-    var u = 1 - t;
-    return [
-      2 * u * (cx - x0) + 2 * t * (x1 - cx),
-      2 * u * (cy - y0) + 2 * t * (y1 - cy)
-    ];
-  }
-
-  /* One drooping bough: a soft pine silhouette, hundreds of needles,
-     light frost on needle tips and small side sprays. */
-  function buildBough(o) {
-    var rand = seededRandom((o.seed || 1) >>> 0);
-    var x0 = o.x0;
-    var y0 = o.y0;
-    var x1 = o.x1;
-    var y1 = o.y1;
-    var cx = (x0 + x1) / 2 + (o.bendX || 0);
-    var cy = (y0 + y1) / 2 + (o.sag || 0);
-    var width = o.width || 20;
-    var needleLen = o.needleLen || 18;
-    var needleSteps = o.needleSteps || 12;
-    var perSide = o.needlesPerSide || 2;
-    var frostChance = o.frostChance === undefined ? 0.12 : o.frostChance;
-    var needleColor = o.needleColor || '#1F523A';
-    var frostColor = o.frostColor || '#D6EAFB';
-    var mass = '';
-    var needles = '';
-    var frost = '';
-    var top = [];
-    var bottom = [];
-    var samples = 18;
-    var i;
-
-    for (i = 0; i <= samples; i++) {
-      var t = i / samples;
-      var p = quadPoint(x0, y0, cx, cy, x1, y1, t);
-      var th = Math.max(0.8, width * Math.pow(1 - t, 0.62));
-      top.push([p[0], p[1] - th * 0.42]);
-      bottom.push([p[0], p[1] + th * 0.6]);
-    }
-
-    var d = 'M' + f(top[0][0]) + ' ' + f(top[0][1]);
-    for (i = 1; i < top.length; i++) d += ' L' + f(top[i][0]) + ' ' + f(top[i][1]);
-    for (i = bottom.length - 1; i >= 0; i--) d += ' L' + f(bottom[i][0]) + ' ' + f(bottom[i][1]);
-    d += ' Z';
-    mass += '<path d="' + d + '" fill="' + (o.color || '#103225') + '"/>';
-
-    for (i = 0; i < needleSteps; i++) {
-      t = (i + 0.55) / needleSteps;
-      p = quadPoint(x0, y0, cx, cy, x1, y1, t);
-      var tan = quadTangent(x0, y0, cx, cy, x1, y1, t);
-      var baseAng = Math.atan2(tan[1], tan[0]);
-      var fullness = 0.55 + 0.45 * Math.pow(Math.sin(Math.PI * clamp(t * 1.05 + 0.04, 0, 1)), 0.55);
-      for (var side = -1; side <= 1; side += 2) {
-        for (var n = 0; n < perSide; n++) {
-          var angle = baseAng + side * (0.5 + rand() * 0.5) + (rand() - 0.5) * 0.16;
-          var len = needleLen * fullness * (0.58 + rand() * 0.7);
-          var ex = p[0] + Math.cos(angle) * len;
-          var ey = p[1] + Math.sin(angle) * len;
-          needles += 'M' + f(p[0]) + ' ' + f(p[1]) + ' L' + f(ex) + ' ' + f(ey);
-          if (t > 0.52 && rand() < frostChance) {
-            var fl = 1.4 + rand() * 2.8;
-            frost += 'M' + f(ex) + ' ' + f(ey) + ' L' + f(ex + Math.cos(angle) * fl) + ' ' + f(ey + Math.sin(angle) * fl);
-          }
-        }
-      }
-    }
-
-    /* rime on the very tip of the bough */
-    var tip = quadPoint(x0, y0, cx, cy, x1, y1, 1);
-    for (i = 0; i < 6; i++) {
-      var fa = rand() * TWO_PI;
-      var fr = 1 + rand() * 4.5;
-      frost += 'M' + f(tip[0]) + ' ' + f(tip[1]) + ' L' + f(tip[0] + Math.cos(fa) * fr) + ' ' + f(tip[1] + Math.sin(fa) * fr);
-    }
-
-    var sprigs = o.sprigs || 0;
-    for (var s = 0; s < sprigs; s++) {
-      var st = 0.3 + (s / Math.max(1, sprigs)) * 0.45 + rand() * 0.06;
-      var sp = quadPoint(x0, y0, cx, cy, x1, y1, st);
-      var tanS = quadTangent(x0, y0, cx, cy, x1, y1, st);
-      var angS = Math.atan2(tanS[1], tanS[0]) + ((s % 2 === 0) ? 1 : -1) * (0.36 + rand() * 0.26);
-      var lenS = Math.max(14, needleLen * (1.8 + rand() * 1.3));
-      mass += buildBough({
-        x0: sp[0], y0: sp[1],
-        x1: sp[0] + Math.cos(angS) * lenS,
-        y1: sp[1] + Math.sin(angS) * lenS,
-        sag: lenS * 0.22,
-        width: Math.max(5, width * (0.24 + rand() * 0.12)),
-        color: o.color,
-        needleColor: needleColor,
-        needleLen: needleLen * (0.7 + rand() * 0.2),
-        needleSteps: Math.max(7, Math.round(needleSteps * 0.55)),
-        needlesPerSide: Math.max(1, perSide - 1),
-        sprigs: 0,
-        needleWidth: o.needleWidth,
-        frostChance: frostChance * 0.8,
-        frostColor: frostColor,
-        seed: (o.seed + 7919 * (s + 1)) >>> 0
-      });
-    }
-
-    return mass +
-      '<path d="' + needles + '" fill="none" stroke="' + needleColor + '" stroke-width="' + f(o.needleWidth || 1.05) + '" stroke-linecap="round"/>' +
-      '<path d="' + frost + '" fill="none" stroke="' + frostColor + '" stroke-width="1.05" stroke-linecap="round" opacity="0.7"/>';
-  }
-
-  function buildFarSvg(w, h) {
-    var parts = '';
-    var i;
-    var t;
-    var y;
-    var reach;
-    var width;
-    var droop;
-    var colors;
-    var x1;
-    var cx = w * 0.10;
-    var topY = -0.025 * h;
-    var bottomY = 1.025 * h;
-    var tiers = 12;
-    var bigBase = Math.min(56, Math.max(12, w * 0.24));
-
-    parts += '<path d="M' + f(cx) + ' ' + f(topY) + ' L' + f(cx) + ' ' + f(bottomY) + '" stroke="#0A1D14" stroke-width="' + f(Math.max(4, w * 0.035)) + '" stroke-linecap="round" opacity="0.85"/>';
-
-    for (i = 0; i < tiers; i++) {
-      t = (i + 0.42) / tiers;
-      y = topY + (bottomY - topY) * t;
-      reach = w * (0.055 + 1.04 * Math.pow(t, 1.06));
-      width = bigBase * (0.5 + 0.6 * t);
-      droop = h * 0.016 + reach * 0.06;
-      colors = i % 2 === 0 ? ['#103225', '#1F523A'] : ['#0D2B1E', '#1A4732'];
-
-      parts += buildBough({
-        x0: cx, y0: y,
-        x1: cx + reach, y1: y + droop,
-        sag: droop * 0.5,
-        width: width,
-        color: colors[0],
-        needleColor: colors[1],
-        needleLen: clamp(8, w * 0.17, 26),
-        needleSteps: 11,
-        needlesPerSide: 1,
-        sprigs: 1,
-        needleWidth: 1.35,
-        frostChance: 0.12,
-        frostColor: '#CFE7FA',
-        seed: 0x11A3 + i * 53
-      });
-
-      parts += buildBough({
-        x0: cx, y0: y,
-        x1: cx - reach * 0.86, y1: y + droop * 0.9,
-        sag: droop * 0.45,
-        width: width * 0.86,
-        color: colors[0],
-        needleColor: colors[1],
-        needleLen: clamp(8, w * 0.17, 26),
-        needleSteps: 10,
-        needlesPerSide: 1,
-        sprigs: 0,
-        needleWidth: 1.3,
-        frostChance: 0.1,
-        frostColor: '#CFE7FA',
-        seed: 0x21A3 + i * 53
-      });
-    }
-
-    /* a second, slimmer fir further inside the side field */
-    var cx2 = w * 0.77;
-    var top2 = 0.22 * h;
-    var bottom2 = 1.03 * h;
-    var slimBase = Math.min(34, Math.max(8, w * 0.15));
-    var tiers2 = 9;
-
-    parts += '<path d="M' + f(cx2) + ' ' + f(top2) + ' L' + f(cx2) + ' ' + f(bottom2) + '" stroke="#0A1D14" stroke-width="' + f(Math.max(3, w * 0.024)) + '" stroke-linecap="round" opacity="0.8"/>';
-
-    for (i = 0; i < tiers2; i++) {
-      t = (i + 0.42) / tiers2;
-      y = top2 + (bottom2 - top2) * t;
-      reach = w * (0.025 + 0.34 * Math.pow(t, 1.08));
-      width = slimBase * (0.5 + 0.6 * t);
-      droop = h * 0.012 + reach * 0.06;
-      colors = i % 2 === 0 ? ['#0C281C', '#1A4430'] : ['#0A2418', '#163F2B'];
-
-      parts += buildBough({
-        x0: cx2, y0: y,
-        x1: cx2 + reach, y1: y + droop,
-        sag: droop * 0.5,
-        width: width,
-        color: colors[0],
-        needleColor: colors[1],
-        needleLen: clamp(7, w * 0.12, 22),
-        needleSteps: 9,
-        needlesPerSide: 1,
-        sprigs: 0,
-        needleWidth: 1.25,
-        frostChance: 0.1,
-        frostColor: '#CAE1F5',
-        seed: 0x31A3 + i * 53
-      });
-
-      parts += buildBough({
-        x0: cx2, y0: y,
-        x1: cx2 - reach * 0.8, y1: y + droop * 0.9,
-        sag: droop * 0.45,
-        width: width * 0.8,
-        color: colors[0],
-        needleColor: colors[1],
-        needleLen: clamp(7, w * 0.12, 22),
-        needleSteps: 8,
-        needlesPerSide: 1,
-        sprigs: 0,
-        needleWidth: 1.2,
-        frostChance: 0.08,
-        frostColor: '#CAE1F5',
-        seed: 0x41A3 + i * 53
-      });
-    }
-
-    return parts;
-  }
-
-  function buildFrontSvg(w, h) {
-    var specs = [
-      { x0: -0.03, y0: 0.12, x1: 0.63, y1: 0.17, sag: 0.035, width: 0.82, seed: 0x411A },
-      { x0: -0.04, y0: 0.335, x1: 0.82, y1: 0.405, sag: 0.05, width: 1.0, seed: 0x512B },
-      { x0: -0.04, y0: 0.565, x1: 0.96, y1: 0.635, sag: 0.055, width: 1.05, seed: 0x613C },
-      { x0: -0.03, y0: 0.795, x1: 0.82, y1: 0.88, sag: 0.05, width: 0.92, seed: 0x714D }
-    ];
-    var parts = '';
-    var baseWidth = Math.min(72, Math.max(18, w * 0.5));
-
-    for (var i = 0; i < specs.length; i++) {
-      var spec = specs[i];
-      parts += buildBough({
-        x0: spec.x0 * w,
-        y0: spec.y0 * h,
-        x1: spec.x1 * w,
-        y1: spec.y1 * h,
-        sag: spec.sag * h,
-        width: baseWidth * spec.width,
-        color: i % 2 === 0 ? '#173F2D' : '#14392A',
-        needleColor: i % 2 === 0 ? '#2D6C4E' : '#286346',
-        needleLen: clamp(10, w * 0.21, 34),
-        needleSteps: 19,
-        needlesPerSide: 2,
-        sprigs: 2,
-        needleWidth: 1.15,
-        frostChance: 0.2,
-        frostColor: '#EAF6FF',
-        seed: spec.seed
-      });
-    }
-
-    return parts;
-  }
-
-  function buildOrnament(x, y, r, variant) {
-    var base = variant ? '#C27803' : '#B45309';
-    var light = variant ? '#FBBF24' : '#F59E0B';
-    var dark = variant ? '#854D0E' : '#7C2D12';
-    var capW = Math.max(4, r * 0.32);
-    var capH = Math.max(4, r * 0.24);
-
-    return '<g class="festive-ornament">' +
-      '<line x1="' + f(x) + '" y1="' + f(y - r - 20) + '" x2="' + f(x) + '" y2="' + f(y - r - 2) + '" stroke="#D9A441" stroke-opacity="0.55" stroke-width="1"/>' +
-      '<rect x="' + f(x - capW / 2) + '" y="' + f(y - r - 6) + '" width="' + f(capW) + '" height="' + f(capH) + '" rx="1.2" fill="#FFE082" opacity="0.92"/>' +
-      '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r) + '" fill="' + dark + '"/>' +
-      '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r - 1) + '" fill="' + base + '"/>' +
-      '<circle cx="' + f(x - r * 0.14) + '" cy="' + f(y - r * 0.16) + '" r="' + f(r * 0.76) + '" fill="' + light + '" opacity="0.48"/>' +
-      '<ellipse cx="' + f(x + r * 0.28) + '" cy="' + f(y + r * 0.4) + '" rx="' + f(r * 0.45) + '" ry="' + f(r * 0.36) + '" fill="' + dark + '" opacity="0.42"/>' +
-      '<ellipse cx="' + f(x - r * 0.34) + '" cy="' + f(y - r * 0.4) + '" rx="' + f(r * 0.38) + '" ry="' + f(r * 0.21) + '" fill="#FFE082" opacity="0.72"/>' +
-      '<ellipse cx="' + f(x - r * 0.44) + '" cy="' + f(y - r * 0.48) + '" rx="' + f(r * 0.16) + '" ry="' + f(r * 0.09) + '" fill="#FFF8E1" opacity="0.95"/>' +
-      '<circle cx="' + f(x + r * 0.34) + '" cy="' + f(y - r * 0.32) + '" r="' + f(Math.max(1, r * 0.1)) + '" fill="#FFF8E1" opacity="0.55"/>' +
-      '<circle cx="' + f(x - r * 0.58) + '" cy="' + f(y - r * 0.62) + '" r="' + f(Math.max(1.2, r * 0.13)) + '" fill="#F5FBFF" opacity="0.68"/>' +
-      '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r) + '" fill="none" stroke="#FFD58A" stroke-opacity="0.45" stroke-width="1"/>' +
-    '</g>';
-  }
-
-  function buildOrnamentsSvg(w, h) {
+  /* ---------- A. the living backdrop and the side compositions ---------- */
+  function buildTwinkleMarkup() {
     var out = '';
-    for (var i = 0; i < ORNAMENT_SPECS.length; i++) {
-      var spec = ORNAMENT_SPECS[i];
-      var r = clamp(w * spec.r, 13, 28);
-      out += buildOrnament(w * spec.x, h * spec.y, r, spec.variant);
+    for (var i = 0; i < GLOWS.length; i++) {
+      var glow = GLOWS[i];
+      out +=
+        '<span class="festive-bg__glow-item" style="--x:' + f(glow.x) + '%;--y:' + f(glow.y) + '%;--size:' + f(glow.size) +
+        'px;--dur:' + f(glow.dur) + 's;--delay:' + f(glow.delay) + 's;--opacity:' + f(glow.opacity) + '"></span>';
     }
     return out;
   }
 
-  function rosaY(spec, x, w, h) {
-    var u = x / w;
-    return spec.y0 * h + (spec.y1 - spec.y0) * h * u + spec.amp * h * Math.sin(u * spec.waves * TWO_PI + spec.phase);
+  function buildSideMarkup() {
+    return (
+      '<div class="festive-side__veil"></div>' +
+      '<div class="festive-branch"></div>' +
+      '<div class="festive-sprig festive-sprig--one"></div>' +
+      '<div class="festive-sprig festive-sprig--two"></div>' +
+      '<div class="festive-swag"></div>' +
+      '<div class="festive-ornament festive-ornament--gold"></div>' +
+      '<div class="festive-ornament festive-ornament--ruby"></div>' +
+      '<div class="festive-ornament festive-ornament--gold festive-ornament--small"></div>' +
+      '<div class="festive-side__shade"></div>'
+    );
   }
 
-  function buildRosaParts(w, h) {
-    var wire = '';
-    var bulbs = '';
-    var glow = '';
-    var step = clamp(w * 0.085, 8.5, 15);
-    var wireWidth = Math.max(0.9, Math.min(1.6, w * 0.012));
-
-    for (var si = 0; si < ROSA_SPECS.length; si++) {
-      var spec = ROSA_SPECS[si];
-      var points = [];
-      var segments = 28;
-      for (var k = 0; k <= segments; k++) {
-        var px = -0.05 * w + (1.1 * w) * (k / segments);
-        points.push([px, rosaY(spec, px, w, h)]);
-      }
-      wire += '<path d="' + smoothPath(points) + '" fill="none" stroke="#D9A441" stroke-opacity="0.34" stroke-width="' + f(wireWidth) + '" stroke-linecap="round"/>';
-
-      var rand = seededRandom(0x5A11 + si * 977);
-      for (var x = -0.02 * w; x <= 1.02 * w; x += step * (0.82 + rand() * 0.36)) {
-        var y = rosaY(spec, x, w, h);
-        var colorRoll = rand();
-        var color = colorRoll > 0.66 ? '#FFF8E1' : (colorRoll > 0.3 ? '#FFE082' : '#FFD166');
-        var r = clamp(w * 0.017, 1.25, 2.8) * (0.8 + rand() * 0.5);
-        var dur = 3.2 + rand() * 2.2;
-        var delay = -rand() * dur;
-        var style = '--dur:' + f(dur) + 's;--delay:' + f(delay) + 's';
-        bulbs += '<circle class="festive-rosa__bulb" cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r) + '" fill="' + color + '" style="' + style + '"/>';
-        glow += '<circle class="festive-rosa__glow" cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r * 3.4 + 2.4) + '" fill="#F59E0B" fill-opacity="0.24" style="' + style + '"/>';
-      }
-    }
-
-    return { wire: wire, bulbs: bulbs, glow: glow };
-  }
-
-  function buildBokehMarkup() {
-    var out = '';
-    for (var i = 0; i < BOKEH.length; i++) {
-      var b = BOKEH[i];
-      out += '<span class="festive-bokeh__dot" style="--x:' + b.x + '%;--y:' + b.y + '%;--size:' + b.size + 'px;--dur:' + b.dur + 's;--delay:' + b.delay + 's"></span>';
-    }
-    return out;
-  }
-
-  function wrapSvg(className, w, h, content) {
-    return '<svg class="festive-tree ' + className + '" viewBox="0 0 ' + f(w) + ' ' + f(h) + '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' + content + '</svg>';
-  }
-
-  function buildSideMarkup(w, h) {
-    var width = Math.max(1, Number(w) || 1);
-    var height = Math.max(200, Number(h) || 700);
-    var rosa = buildRosaParts(width, height);
-
-    return '<div class="festive-side__veil"></div>' +
-      wrapSvg('festive-tree--far', width, height, buildFarSvg(width, height)) +
-      '<div class="festive-bokeh">' + buildBokehMarkup() + '</div>' +
-      wrapSvg('festive-tree--front', width, height, buildFrontSvg(width, height)) +
-      wrapSvg('festive-tree--glow', width, height, rosa.glow) +
-      wrapSvg('festive-tree--accents', width, height, rosa.wire + rosa.bulbs + buildOrnamentsSvg(width, height));
-  }
-
-  /* ---------- C. light snow ---------- */
+  /* ---------- B. light snow ---------- */
   function snowLimitForWidth(width) {
     return (Number(width) || 0) < 768 ? SNOW_MOBILE_MAX : SNOW_MAX;
   }
@@ -737,13 +356,13 @@
     renderSnow(false);
   }
 
-  /* ---------- Web Audio: music-box "Jingle Bells" + "We Wish You..." ---------- */
+  /* ---------- C. Web Audio: "Spirit of the Season", 3/4, 108 BPM ---------- */
   function midiToFreq(midi) {
     return 440 * Math.pow(2, (midi - 69) / 12);
   }
 
   function makeImpulse(ctx) {
-    var seconds = 1.9;
+    var seconds = 2.4;
     var rate = ctx.sampleRate;
     var length = Math.max(1, Math.floor(rate * seconds));
     var buffer = ctx.createBuffer(2, length, rate);
@@ -751,8 +370,8 @@
     for (var channel = 0; channel < 2; channel++) {
       var data = buffer.getChannelData(channel);
       for (var i = 0; i < length; i++) {
-        var decay = Math.pow(1 - i / length, 2.6);
-        data[i] = (rand() * 2 - 1) * decay * 0.55;
+        var decay = Math.pow(1 - i / length, 2.8);
+        data[i] = (rand() * 2 - 1) * decay * 0.52;
       }
     }
     return buffer;
@@ -760,29 +379,37 @@
 
   function ensureAudioGraph(ctx) {
     var input = ctx.createGain();
-    input.gain.value = 0.92;
+    input.gain.value = 0.94;
 
     var filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.value = 3800;
-    filter.Q.value = 0.45;
+    filter.frequency.value = 4600;
+    filter.Q.value = 0.42;
+
+    var compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.value = -18;
+    compressor.knee.value = 24;
+    compressor.ratio.value = 2.2;
+    compressor.attack.value = 0.01;
+    compressor.release.value = 0.36;
 
     var dry = ctx.createGain();
-    dry.gain.value = 0.92;
+    dry.gain.value = 0.90;
 
     var master = ctx.createGain();
     master.gain.value = MASTER_GAIN;
 
     input.connect(filter);
-    filter.connect(dry);
+    filter.connect(compressor);
+    compressor.connect(dry);
     dry.connect(master);
 
     try {
       var convolver = ctx.createConvolver();
       convolver.buffer = makeImpulse(ctx);
       var wet = ctx.createGain();
-      wet.gain.value = 0.16;
-      filter.connect(convolver);
+      wet.gain.value = 0.22;
+      compressor.connect(convolver);
       convolver.connect(wet);
       wet.connect(master);
     } catch (ignore) {}
@@ -804,7 +431,7 @@
     }
   }
 
-  function scheduleTone(ctx, type, freq, at, duration, peak, attack) {
+  function scheduleTone(ctx, type, freq, at, peak, attack, decay) {
     if (!AUDIO.input) return;
     var osc = ctx.createOscillator();
     var gain = ctx.createGain();
@@ -812,57 +439,70 @@
     osc.frequency.setValueAtTime(freq, at);
     gain.gain.setValueAtTime(0.0001, at);
     gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), at + attack);
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + attack + decay);
     osc.connect(gain);
     gain.connect(AUDIO.input);
     osc.start(at);
-    osc.stop(at + duration + 0.06);
+    osc.stop(at + attack + decay + 0.08);
   }
 
+  /* Celesta + music box: a sine fundamental with a quiet triangle an octave up. */
   function scheduleBell(ctx, midi, at, beats, velocity) {
     var freq = midiToFreq(midi);
-    var duration = Math.max(1.25, beats * BEAT * 1.5);
-    scheduleTone(ctx, 'sine', freq, at, duration, 0.18 * velocity, 0.008);
-    scheduleTone(ctx, 'triangle', freq * 2, at, duration * 0.62, 0.05 * velocity, 0.006);
+    var v = velocity === undefined ? 1 : velocity;
+    var peak = 0.42 * v;
+    scheduleTone(ctx, 'sine', freq, at, peak, NOTE_ATTACK, NOTE_DECAY);
+    scheduleTone(ctx, 'triangle', freq * 2, at, peak * 0.22, NOTE_ATTACK, NOTE_DECAY);
   }
 
-  function schedulePad(ctx, notes, at, duration) {
-    if (!AUDIO.input) return;
-    for (var i = 0; i < notes.length; i++) {
-      var osc = ctx.createOscillator();
-      var gain = ctx.createGain();
-      var peak = i === 0 ? 0.035 : 0.024;
-      osc.type = i === 0 ? 'triangle' : 'sine';
-      osc.frequency.setValueAtTime(midiToFreq(notes[i]), at);
-      gain.gain.setValueAtTime(0.0001, at);
-      gain.gain.linearRampToValueAtTime(peak, at + 0.4);
-      gain.gain.setValueAtTime(peak, at + duration * 0.55);
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + duration + 1.6);
-      osc.connect(gain);
-      gain.connect(AUDIO.input);
-      osc.start(at);
-      osc.stop(at + duration + 1.7);
+  /* Low, warm waltz support on the first beat: bass + a close chord. */
+  function scheduleBass(ctx, midi, at, velocity) {
+    var v = velocity === undefined ? 1 : velocity;
+    scheduleTone(ctx, 'sine', midiToFreq(midi), at, 0.15 * v, 0.06, 1.9);
+    scheduleTone(ctx, 'triangle', midiToFreq(midi - 12), at, 0.055 * v, 0.07, 1.9);
+  }
+
+  function scheduleChord(ctx, chord, at, gain, attack, decay) {
+    for (var i = 0; i < chord.tones.length; i++) {
+      var freq = midiToFreq(chord.tones[i]);
+      scheduleTone(ctx, 'sine', freq, at, gain * (i === 0 ? 1.0 : 0.82), attack, decay);
+      scheduleTone(ctx, 'triangle', freq, at, gain * 0.22, attack, decay);
+    }
+  }
+
+  function scheduleBar(ctx, bar, barStart, barIndex) {
+    var chord = CHORDS[bar.chord];
+    if (!chord) return;
+
+    // The warm lower-note accompaniment lands on beat one.
+    scheduleBass(ctx, chord.bass, barStart, 0.95);
+    scheduleChord(ctx, chord, barStart, 0.052, 0.07, 1.9);
+
+    // A light "pah-pah" on beats two and three; the B section is carried by
+    // the running eighth notes instead, so it stays transparent.
+    if (bar.kind !== 'b') {
+      scheduleChord(ctx, chord, barStart + BEAT, 0.022, 0.05, 1.0);
+      scheduleChord(ctx, chord, barStart + BEAT * 2, 0.020, 0.05, 1.0);
+      var sparkleNote = chord.sparkle[barIndex % chord.sparkle.length];
+      scheduleBell(ctx, sparkleNote, barStart + BEAT * 2, 0.5, 0.30);
+    }
+
+    var cursor = barStart;
+    for (var n = 0; n < bar.notes.length; n++) {
+      var note = bar.notes[n];
+      var velocity = note[2] === undefined ? 1 : note[2];
+      scheduleBell(ctx, note[0], cursor, note[1], velocity);
+      cursor += note[1] * BEAT;
     }
   }
 
   function scheduleCycle(ctx, start) {
-    var begin = start;
-    for (var ti = 0; ti < TUNES.length; ti++) {
-      var tune = TUNES[ti];
-      for (var bar = 0; bar < tune.chords.length; bar++) {
-        var chord = CHORDS[tune.chords[bar]];
-        if (chord) schedulePad(ctx, chord, start + bar * 4 * BEAT, 4 * BEAT);
-      }
-      var cursor = 0;
-      for (var n = 0; n < tune.notes.length; n++) {
-        var note = tune.notes[n];
-        var velocity = n % 4 === 0 ? 1 : 0.88 + (n % 3) * 0.03;
-        scheduleBell(ctx, note[0], start + cursor * BEAT, note[1], velocity);
-        cursor += note[1];
-      }
-      start += tune.beats * BEAT;
+    var cursor = start;
+    for (var i = 0; i < BARS.length; i++) {
+      scheduleBar(ctx, BARS[i], cursor, i);
+      cursor += BEATS_PER_BAR * BEAT;
     }
-    return start - begin;
+    return cursor - start;
   }
 
   function scheduleLoop() {
@@ -875,7 +515,7 @@
     AUDIO.timer = window.setTimeout(function () {
       AUDIO.timer = null;
       scheduleLoop();
-    }, Math.max(600, (duration - 0.9) * 1000));
+    }, Math.max(600, (duration - 1.0) * 1000));
   }
 
   function syncMusicButton() {
@@ -1016,6 +656,10 @@
       }
     }
     if (gear) gear.setAttribute('aria-expanded', panelOpen ? 'true' : 'false');
+    var toggles = document.querySelectorAll('[data-festive-toggle]');
+    for (var i = 0; i < toggles.length; i++) {
+      toggles[i].setAttribute('aria-expanded', panelOpen ? 'true' : 'false');
+    }
   }
 
   function syncPanelAvailability() {
@@ -1068,7 +712,10 @@
       '<input class="festive-panel__range" id="festiveSnowRange" data-festive-snow type="range" min="' + SNOW_MIN + '" max="' + SNOW_MAX + '" step="1" value="' + SNOW_DEFAULT + '" aria-label="' + t.snowAria + '">' +
       '<button type="button" class="festive-panel__music" id="festiveMusicToggle" data-festive-music aria-pressed="false">' +
         '<span class="festive-panel__music-label">' + t.musicOff + '</span>' +
-      '</button>';
+      '</button>' +
+      '<span class="festive-panel__track">' + t.musicMeta + '</span>' +
+      '<a class="festive-panel__credit" href="' + PHOTO_PAGE + '" target="_blank" rel="noopener noreferrer">' + t.photoCredit + '</a>' +
+      '<button type="button" class="festive-panel__off" data-festive-off>' + t.turnOff + '</button>';
     document.body.appendChild(panel);
   }
 
@@ -1104,38 +751,18 @@
     layer.id = 'festiveLayer';
     layer.setAttribute('aria-hidden', 'true');
     layer.innerHTML =
+      '<div class="festive-bg" id="festiveBg">' +
+        '<div class="festive-bg__photo"></div>' +
+        '<div class="festive-bg__glow">' + buildTwinkleMarkup() + '</div>' +
+        '<div class="festive-bg__vignette"></div>' +
+      '</div>' +
       '<div class="festive-garland" id="festiveGarland"></div>' +
-      '<div class="festive-pendant"><span class="festive-pendant__wire"></span><span class="festive-pendant__drop"></span></div>' +
-      '<aside class="festive-side festive-side--left" id="festiveSideLeft"></aside>' +
-      '<aside class="festive-side festive-side--right" id="festiveSideRight"></aside>' +
+      '<aside class="festive-side festive-side--left" id="festiveSideLeft">' + buildSideMarkup() + '</aside>' +
+      '<aside class="festive-side festive-side--right" id="festiveSideRight">' + buildSideMarkup() + '</aside>' +
       '<div class="festive-snow" id="festiveSnow"></div>';
 
     document.body.appendChild(layer);
     return layer;
-  }
-
-  function renderDecor() {
-    var width = window.innerWidth || document.documentElement.clientWidth || 1440;
-    var garland = document.getElementById('festiveGarland');
-    if (garland) {
-      var gw = garland.getBoundingClientRect().width;
-      garland.innerHTML = buildGarlandSvg(gw || width);
-    }
-
-    var left = document.getElementById('festiveSideLeft');
-    var right = document.getElementById('festiveSideRight');
-    if (left && right) {
-      if (width >= 1280) {
-        var rect = left.getBoundingClientRect();
-        var height = window.innerHeight || document.documentElement.clientHeight || 800;
-        var side = buildSideMarkup(rect.width || (width - 1220) / 2, rect.height || height);
-        left.innerHTML = side;
-        right.innerHTML = side;
-      } else {
-        left.innerHTML = '';
-        right.innerHTML = '';
-      }
-    }
   }
 
   function syncToggle(isOn) {
@@ -1146,17 +773,26 @@
   }
 
   function toggleState() {
-    state = !state;
-    applyRootState(state);
-    localStorageSet(STORAGE_KEY, state ? '1' : '0');
-    syncToggle(state);
-    syncPanelAvailability();
-    if (state) {
+    if (!state) {
+      state = true;
+      applyRootState(true);
+      localStorageSet(STORAGE_KEY, '1');
+      syncToggle(true);
+      syncPanelAvailability();
       setPanelOpen(true);
-    } else {
-      setPanelOpen(false);
-      stopMusic();
+      return;
     }
+    setPanelOpen(!panelOpen);
+  }
+
+  function turnOffFestive() {
+    state = false;
+    applyRootState(false);
+    localStorageSet(STORAGE_KEY, '0');
+    syncToggle(false);
+    setPanelOpen(false);
+    syncPanelAvailability();
+    stopMusic();
   }
 
   function handleStorage(event) {
@@ -1166,7 +802,7 @@
       syncToggle(state);
       syncPanelAvailability();
       if (state) {
-        setPanelOpen(true);
+        setPanelOpen(false);
       } else {
         setPanelOpen(false);
         stopMusic();
@@ -1207,6 +843,9 @@
     var musicButton = document.getElementById('festiveMusicToggle');
     if (musicButton) musicButton.addEventListener('click', toggleMusic);
 
+    var turnOff = document.querySelector('[data-festive-off]');
+    if (turnOff) turnOff.addEventListener('click', turnOffFestive);
+
     document.addEventListener('pointerdown', handleOutsidePointer);
     document.addEventListener('keydown', handleKeydown);
     window.addEventListener('storage', handleStorage);
@@ -1215,7 +854,6 @@
     window.addEventListener('resize', function () {
       if (resizeTimer) window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(function () {
-        renderDecor();
         updateSnowForViewport();
         if (panelOpen) positionPanel();
       }, 180);
@@ -1226,18 +864,34 @@
     });
   }
 
+  function validateBars() {
+    for (var i = 0; i < BARS.length; i++) {
+      var bar = BARS[i];
+      var total = 0;
+      for (var n = 0; n < bar.notes.length; n++) total += bar.notes[n][1];
+      if (Math.abs(total - BEATS_PER_BAR) > 0.001) {
+        throw new Error('Festive waltz bar ' + i + ' has ' + total + ' beats instead of ' + BEATS_PER_BAR);
+      }
+      if (!CHORDS[bar.chord]) throw new Error('Festive waltz bar ' + i + ' uses an unknown chord');
+    }
+    if (BARS.length !== BARS_IN_LOOP) {
+      throw new Error('Festive waltz has ' + BARS.length + ' bars instead of ' + BARS_IN_LOOP);
+    }
+    return true;
+  }
+
   function boot() {
     state = readState();
     snowLevel = readSnowLevel();
+    validateBars();
     applyRootState(state);
     buildLayer();
     buildPanel();
-    renderDecor();
     updateSnowForViewport();
     syncToggle(state);
     syncMusicButton();
     syncPanelAvailability();
-    setPanelOpen(state);
+    setPanelOpen(false);
     bindEvents();
   }
 
@@ -1261,16 +915,21 @@
       SNOW_MAX: SNOW_MAX,
       SNOW_MOBILE_MAX: SNOW_MOBILE_MAX,
       MASTER_GAIN: MASTER_GAIN,
+      NOTE_ATTACK: NOTE_ATTACK,
+      NOTE_DECAY: NOTE_DECAY,
       BEAT: BEAT,
-      I18N: I18N,
+      BEATS_PER_BAR: BEATS_PER_BAR,
+      BARS_IN_LOOP: BARS_IN_LOOP,
+      THEME: THEME,
       CHORDS: CHORDS,
-      TUNES: TUNES,
+      BARS: BARS,
+      I18N: I18N,
       parseStoredState: parseStoredState,
       snowLimitForWidth: snowLimitForWidth,
-      buildGarlandSvg: buildGarlandSvg,
-      buildBough: buildBough,
+      buildSnowMarkup: buildSnowMarkup,
+      buildTwinkleMarkup: buildTwinkleMarkup,
       buildSideMarkup: buildSideMarkup,
-      buildSnowMarkup: buildSnowMarkup
+      validateBars: validateBars
     };
   }
 })();
