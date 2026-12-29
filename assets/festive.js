@@ -169,7 +169,7 @@
     return I18N[getLocale()];
   }
 
-  /* ---------- A. the living backdrop and the side compositions ---------- */
+  /* ---------- A. the living backdrop ---------- */
   function buildTwinkleMarkup() {
     var out = '';
     for (var i = 0; i < GLOWS.length; i++) {
@@ -179,128 +179,6 @@
         'px;--dur:' + f(glow.dur) + 's;--delay:' + f(glow.delay) + 's;--opacity:' + f(glow.opacity) + '"></span>';
     }
     return out;
-  }
-
-  /* Snow-covered Christmas trees for the side fields: layered real pine
-     boughs, a dark needle core, snow clumps, warm lights, baubles and a star. */
-  function buildSpruceMarkup() {
-    var rand = seededRandom(0x5C0F);
-    var tiers = [
-      { top: 3, w: 16, rot: -1.4 },
-      { top: 10, w: 23, rot: 1.1 },
-      { top: 18, w: 30, rot: -1.0 },
-      { top: 27, w: 38, rot: 1.3 },
-      { top: 37, w: 47, rot: -1.1 },
-      { top: 48, w: 57, rot: 1.0 },
-      { top: 60, w: 67, rot: -0.9 },
-      { top: 73, w: 78, rot: 0.8 },
-      { top: 84, w: 88, rot: -0.7 }
-    ];
-    var out =
-      '<div class="festive-spruce">' +
-        '<div class="festive-spruce__glow"></div>' +
-        '<div class="festive-spruce__core"></div>' +
-        '<div class="festive-spruce__trunk"></div>';
-    for (var i = 0; i < tiers.length; i++) {
-      var tier = tiers[i];
-      out +=
-        '<div class="festive-spruce__tier" style="--top:' + f(tier.top) + '%;--w:' + f(tier.w) + '%;--rot:' + f(tier.rot) + 'deg">' +
-          '<span class="festive-spruce__bough festive-spruce__bough--left"></span>' +
-          '<span class="festive-spruce__bough festive-spruce__bough--right"></span>' +
-        '</div>';
-    }
-
-    var snow = [];
-    for (var s = 0; s < tiers.length; s++) {
-      var cap = tiers[s].w * 0.56;
-      var capY = tiers[s].top + 2.2 + rand() * 1.8;
-      var capA = 0.78 + rand() * 0.16;
-      snow.push(
-        'radial-gradient(ellipse ' + f(cap) + '% ' + f(1.8 + rand() * 0.8) + '% at 50% ' + f(capY) + '%,' +
-        'rgba(255,255,255,' + f(capA) + ') 0%,' +
-        'rgba(230,243,255,' + f(capA * 0.62) + ') 40%,' +
-        'rgba(230,243,255,0) 74%)'
-      );
-      for (var k = 0; k < 5; k++) {
-        var sx = k === 0 ? 42 + rand() * 16 : 8 + rand() * 84;
-        var sy = tiers[s].top + 1 + rand() * 6.5;
-        var rx = 2.0 + rand() * 6.5;
-        var ry = 0.8 + rand() * 1.6;
-        var sa = 0.72 + rand() * 0.26;
-        snow.push(
-          'radial-gradient(ellipse ' + f(rx) + '% ' + f(ry) + '% at ' + f(sx) + '% ' + f(sy) + '%,' +
-          'rgba(255,255,255,' + f(sa) + ') 0%,' +
-          'rgba(230,243,255,' + f(sa * 0.68) + ') 42%,' +
-          'rgba(230,243,255,0) 72%)'
-        );
-      }
-    }
-    for (var d = 0; d < 22; d++) {
-      var dx = rand() * 100;
-      var dy = rand() * 100;
-      var dr = 0.55 + rand() * 0.9;
-      var da = 0.55 + rand() * 0.35;
-      snow.push(
-        'radial-gradient(ellipse ' + f(dr) + '% ' + f(dr) + '% at ' + f(dx) + '% ' + f(dy) + '%,' +
-        'rgba(255,255,255,' + f(da) + ') 0%,rgba(255,255,255,0) 100%)'
-      );
-    }
-    out += '<div class="festive-spruce__snow" style="background-image:' + snow.join(',') + '"></div>';
-    out += '<div class="festive-spruce__garland"></div>';
-
-    var palette = ['#FFF6DE', '#FFE4A8', '#FFD27A', '#FFC15A', '#FFE9B8'];
-    var lights = '';
-    for (var l = 0; l < tiers.length; l++) {
-      for (var m = 0; m < 2; m++) {
-        var lx = 14 + rand() * 72;
-        var ly = tiers[l].top + 2 + rand() * 9;
-        var ls = 3.2 + rand() * 2.8;
-        var lc = palette[Math.floor(rand() * palette.length)];
-        var ld = 2.8 + rand() * 2.6;
-        var ldelay = -rand() * ld;
-        lights +=
-          '<span class="festive-spruce__light" style="--x:' + f(lx) + '%;--y:' + f(ly) + '%;--s:' + f(ls) + 'px;--c:' + lc +
-          ';--dur:' + f(ld) + 's;--delay:' + f(ldelay) + 's"></span>';
-      }
-    }
-    for (var q = 0; q < 8; q++) {
-      var qx = 12 + rand() * 76;
-      var qy = 6 + rand() * 78;
-      var qs = 3.2 + rand() * 2.8;
-      var qc = palette[Math.floor(rand() * palette.length)];
-      var qd = 2.8 + rand() * 2.6;
-      var qdelay = -rand() * qd;
-      lights +=
-        '<span class="festive-spruce__light" style="--x:' + f(qx) + '%;--y:' + f(qy) + '%;--s:' + f(qs) + 'px;--c:' + qc +
-        ';--dur:' + f(qd) + 's;--delay:' + f(qdelay) + 's"></span>';
-    }
-    out += lights;
-
-    var baubles = [
-      { x: 36, y: 27, s: 6.0, kind: 'gold', dur: 7.6, delay: -1.2 },
-      { x: 58, y: 33, s: 5.4, kind: 'ruby', dur: 8.8, delay: -3.4 },
-      { x: 44, y: 45, s: 6.4, kind: 'gold', dur: 8.2, delay: -0.8 },
-      { x: 65, y: 54, s: 5.8, kind: 'ruby', dur: 9.4, delay: -4.0 },
-      { x: 39, y: 63, s: 6.8, kind: 'gold', dur: 9.0, delay: -2.2 },
-      { x: 60, y: 74, s: 6.2, kind: 'ruby', dur: 8.4, delay: -5.1 }
-    ];
-    for (var b = 0; b < baubles.length; b++) {
-      var bauble = baubles[b];
-      out +=
-        '<span class="festive-spruce__bauble' + (bauble.kind === 'ruby' ? ' festive-spruce__bauble--ruby' : '') +
-        '" style="--x:' + f(bauble.x) + '%;--y:' + f(bauble.y) + '%;--s:' + f(bauble.s) + '%;--dur:' + f(bauble.dur) +
-        's;--delay:' + f(bauble.delay) + 's"></span>';
-    }
-
-    out +=
-      '<div class="festive-spruce__drift"></div>' +
-      '<div class="festive-spruce__star"></div>' +
-      '</div>';
-    return out;
-  }
-
-  function buildSideMarkup() {
-    return buildSpruceMarkup();
   }
 
   /* ---------- B. Canvas snow: 40% far dots, 40% fluffy mid flakes, 20% carved near snowflakes. ---------- */
@@ -822,8 +700,6 @@
     layer.innerHTML =
       '<div class="festive-bg" id="festiveBg"></div>' +
       '<div class="festive-garland" id="festiveGarland"></div>' +
-      '<aside class="festive-side festive-side--left" id="festiveSideLeft">' + buildSideMarkup() + '</aside>' +
-      '<aside class="festive-side festive-side--right" id="festiveSideRight">' + buildSideMarkup() + '</aside>' +
       '<canvas class="festive-snow" id="festive-snow-canvas" aria-hidden="true"></canvas>';
 
     document.body.appendChild(layer);
@@ -974,8 +850,6 @@
       snowLimitForWidth: snowLimitForWidth,
       buildSnowParticles: buildSnowParticles,
       buildTwinkleMarkup: buildTwinkleMarkup,
-      buildSideMarkup: buildSideMarkup,
-      buildSpruceMarkup: buildSpruceMarkup,
       resolveMusicUrl: resolveMusicUrl
     };
   }
