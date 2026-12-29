@@ -273,34 +273,39 @@ section[id],footer[id]{scroll-margin-top:92px}
 .works__head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:22px 32px;margin-bottom:34px}
 .works__intro{max-width:720px}
 .works__intro .display-2{max-width:17ch}
+.works__tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .filters{display:flex;flex-wrap:wrap;gap:8px}
 .filter{min-height:44px;padding:10px 16px;border:1px solid rgba(22,58,44,.18);border-radius:999px;background:transparent;font-family:var(--font-body);font-size:12.5px;font-weight:700;line-height:1.3;color:var(--green);transition:background-color .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),transform .14s var(--ease)}
 .filter:hover{border-color:var(--green-2);background:rgba(22,58,44,.055)}
 .filter:active{transform:scale(.97)}
 .filter.is-active{background:var(--green);border-color:var(--green);color:#FAF8F4}
-.works__grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(16px,2.1vw,26px)}
-.work{grid-column:span 5;display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid rgba(22,58,44,.08);border-radius:22px;background:var(--surface);box-shadow:0 24px 50px -36px rgba(22,58,44,.35);transition:transform .28s var(--ease),box-shadow .28s var(--ease)}
-.work--big{grid-column:span 7}
-.work--tall .work__media{aspect-ratio:1/1.05}
+.works__rail{display:flex;gap:clamp(16px,1.8vw,24px);margin-inline:-4px;padding:4px 4px 20px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:rgba(201,154,69,.7) rgba(22,58,44,.08)}
+.works__rail::-webkit-scrollbar{height:8px}
+.works__rail::-webkit-scrollbar-track{border-radius:999px;background:rgba(22,58,44,.08)}
+.works__rail::-webkit-scrollbar-thumb{border-radius:999px;background:rgba(201,154,69,.65)}
+.rail-nav{display:flex;gap:6px}
+.rail-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border:1px solid rgba(22,58,44,.18);border-radius:999px;background:transparent;color:var(--green);transition:background-color .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),opacity .18s var(--ease)}
+.rail-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rail-btn:hover:not(:disabled){border-color:var(--green-2);background:rgba(22,58,44,.055)}
+.rail-btn:active:not(:disabled){transform:scale(.95)}
+.rail-btn:disabled{opacity:.32;cursor:default}
+.work{flex:0 0 auto;width:clamp(250px,26vw,300px);scroll-snap-align:start;display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid rgba(22,58,44,.08);border-radius:22px;background:var(--surface);box-shadow:0 24px 50px -36px rgba(22,58,44,.35);transition:transform .28s var(--ease),box-shadow .28s var(--ease)}
+.work--big{width:clamp(300px,33vw,400px)}
 .work.is-in{animation:cardIn .38s var(--ease)}
 @keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media (hover:hover){
   .work:hover{transform:translateY(-5px);box-shadow:0 36px 64px -38px rgba(22,58,44,.5)}
   .work:hover .work__media img{transform:scale(1.045)}
 }
-.work__media{position:relative;overflow:hidden;flex:none;aspect-ratio:4/3;background:#DDD3C3}
+.work__media{position:relative;overflow:hidden;flex:none;height:clamp(220px,20vw,290px);background:#DDD3C3}
 .work__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 50%;transition:transform .7s var(--ease)}
 .work--big .work__media img{object-position:center 46%}
 .work--tall .work__media img{object-position:center 55%}
-.work__art{position:absolute;inset:0;width:100%;height:100%}
-.work__media--classic{background:radial-gradient(120% 110% at 18% 0%,#255845 0%,#173C2D 50%,#0F2B20 100%)}
-.work__media--wardrobe{background:linear-gradient(170deg,#F4EFE6 0%,#E7DDCC 100%)}
-.work__media--wardrobe::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:repeating-linear-gradient(90deg,rgba(22,58,44,.055) 0 1px,transparent 1px 18px)}
 .work__tag{position:absolute;top:12px;left:12px;z-index:2;display:inline-flex;align-items:center;min-height:26px;padding:5px 10px;border-radius:999px;background:rgba(250,248,244,.94);color:var(--green);font-size:10px;font-weight:800;line-height:1;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
-.work__sketch{position:absolute;right:12px;bottom:12px;z-index:2;display:inline-flex;align-items:center;min-height:24px;padding:4px 9px;border-radius:999px;background:rgba(250,248,244,.94);color:var(--green-2);font-size:9.5px;font-weight:800;line-height:1;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}
 .work__body{display:flex;flex:1 1 auto;flex-direction:column;min-width:0;padding:18px 20px 16px}
 .work__title{margin:0;font-family:var(--font-display);font-weight:600;font-size:clamp(1.32rem,1.08rem+.62vw,1.62rem);line-height:1.15;letter-spacing:-.008em;color:var(--green);text-wrap:balance}
 .work__price{margin:8px 0 0;font-size:clamp(1.08rem,.95rem+.45vw,1.3rem);font-weight:800;line-height:1.2;letter-spacing:-.015em;color:var(--green-2);white-space:nowrap}
+.work__price--ask{font-size:clamp(1rem,.9rem+.4vw,1.15rem);letter-spacing:-.005em;color:var(--gold-ink)}
 .work__desc{margin:8px 0 16px;font-size:13px;line-height:1.55;color:var(--muted)}
 .work__foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
 .work__cta{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:12.5px;font-weight:700;line-height:1.35;color:var(--green-2);text-decoration:none;transition:color .18s var(--ease)}
@@ -308,16 +313,24 @@ section[id],footer[id]{scroll-margin-top:92px}
 .work__cta:hover{color:var(--gold-ink)}
 .work__cta:hover .arrow{transform:translateX(3px)}
 .works__note{margin:22px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
+.works__quote{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin:24px 0 0;padding:16px 0 0;border-top:1px solid var(--line)}
+.works__quote blockquote{margin:0;max-width:74ch;font-family:var(--font-display);font-size:clamp(1rem,.9rem+.4vw,1.16rem);line-height:1.5;letter-spacing:-.003em;color:var(--green)}
+.works__quote figcaption{font-size:11.5px;font-weight:600;line-height:1.5;color:var(--muted)}
+.works__quote figcaption a{color:var(--green-2);font-weight:700;text-decoration:none;border-bottom:1px solid rgba(30,77,59,.35);transition:color .18s var(--ease),border-color .18s var(--ease)}
+.works__quote figcaption a:hover{color:var(--gold-ink);border-color:var(--gold)}
 
 /* ---------- Polar night band ---------- */
-.polar{position:relative;isolation:isolate;padding:clamp(72px,9.5vw,128px) 0;overflow:clip;background:var(--green);color:#FAF8F4}
-.polar__bg{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center 58%}
+.polar{position:relative;isolation:isolate;max-width:var(--wrap);margin-inline:auto;padding:clamp(60px,7vw,96px) 0;overflow:clip;background:var(--green);color:#FAF8F4}
+.polar__bg{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center 55%}
 .polar::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(13,34,25,.97) 0%,rgba(13,34,25,.9) 38%,rgba(13,34,25,.55) 72%,rgba(13,34,25,.3) 100%),linear-gradient(0deg,rgba(13,34,25,.55),transparent 45%)}
 .polar__inner{max-width:660px;margin-inline:0}
 .polar .display-2{color:#FAF8F4}
 .polar .display-2 em{color:var(--gold-2)}
 .polar__text{max-width:48ch;margin:16px 0 0;font-size:clamp(14.5px,1.1vw,16px);line-height:1.65;color:rgba(250,248,244,.82)}
 .polar__actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+@media (min-width:1240px){
+  .polar{border-radius:28px}
+}
 
 /* ---------- Showroom ---------- */
 .showroom{padding:var(--section) 0;background:var(--bg)}
@@ -334,12 +347,16 @@ a.contact-list__value:hover{color:var(--green-2);text-decoration:underline;text-
 .contact-list small{display:block;font-size:12px;font-weight:500;line-height:1.45;color:var(--muted)}
 .showroom__actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .showroom__media{min-width:0}
+.showroom__banner-wrap{position:relative}
 .showroom__banner{display:block;overflow:hidden;border:1px solid rgba(201,154,69,.55);border-radius:22px;box-shadow:0 34px 70px -42px rgba(22,58,44,.55);transition:transform .28s var(--ease),box-shadow .28s var(--ease)}
 .showroom__banner img{width:100%;height:auto;aspect-ratio:922/304;object-fit:cover}
+.showroom__sample{position:absolute;left:10px;bottom:10px;width:clamp(54px,8vw,92px);margin:0;border:2px solid rgba(250,248,244,.92);border-radius:12px;overflow:hidden;background:#FAF8F4;box-shadow:0 12px 26px rgba(0,0,0,.45);pointer-events:none}
+.showroom__sample img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}
 @media (hover:hover){
   .showroom__banner:hover{transform:translateY(-4px);box-shadow:0 42px 80px -42px rgba(22,58,44,.6)}
 }
 .showroom__caption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:14px;font-size:12px;font-weight:600;line-height:1.45;color:var(--muted)}
+.showroom__caption small{display:block;margin-top:2px;font-size:11px;font-weight:500;line-height:1.45;color:var(--muted)}
 .showroom__links{display:flex;flex-wrap:wrap;gap:2px 16px}
 .showroom__caption a{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-weight:700;color:var(--green-2);text-decoration:none}
 .showroom__caption a .arrow{width:16px;height:16px}
@@ -376,9 +393,8 @@ a.contact-list__value:hover{color:var(--green-2);text-decoration:underline;text-
   .header-phone{display:none}
 }
 @media (max-width:980px){
-  .works__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .work,.work--big{grid-column:auto}
-  .work--tall .work__media{aspect-ratio:4/3}
+  .work{width:clamp(240px,30vw,280px)}
+  .work--big{width:clamp(280px,36vw,340px)}
 }
 @media (max-width:960px){
   .nav{display:none}
@@ -399,7 +415,9 @@ a.contact-list__value:hover{color:var(--green-2);text-decoration:underline;text-
 }
 @media (max-width:640px){
   .options--shape{grid-template-columns:1fr}
-  .works__grid{grid-template-columns:1fr}
+  .work,.work--big{width:min(84vw,340px)}
+  .work__media{height:220px}
+  .rail-nav{display:none}
   .showroom__media{max-width:100%}
   .step legend{font-size:1.22rem}
 }
@@ -439,7 +457,6 @@ a.contact-list__value:hover{color:var(--green-2);text-decoration:underline;text-
   .hero h1{font-size:2rem}
   .result-card__price{font-size:2.05rem}
   .work__tag{top:9px;left:9px}
-  .work__sketch{right:9px;bottom:9px}
 }
 </style>
 </head>
@@ -505,7 +522,7 @@ a.contact-list__value:hover{color:var(--green-2);text-decoration:underline;text-
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Интерактивный калькулятор кухонь</p>
-        <h2 class="display-2" id="calc-title">Рассчитайте кухню <em>за 15 секунд</em></h2>
+        <h2 class="display-2" id="calc-title">Рассчитайте кухню</h2>
         <p class="section-sub">Ответьте на три вопроса — покажем ориентир стоимости. Точную смету дизайнер подготовит после бесплатного замера и 3D-проекта.</p>
       </div>
 
@@ -640,16 +657,22 @@ a.contact-list__value:hover{color:var(--green-2);text-decoration:underline;text-
       <div class="works__head">
         <div class="works__intro">
           <p class="eyebrow">Витрина · Реальные проекты</p>
-          <h2 class="display-2" id="works-title">Кухни, которые уже <em>живут</em> в мурманских квартирах</h2>
+          <h2 class="display-2" id="works-title">Работы и <em>цены</em></h2>
         </div>
-        <div class="filters" role="group" aria-label="Фильтр выполненных работ">
-          <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">Все работы</button>
-          <button class="filter" type="button" data-filter="kitchen" aria-pressed="false">Кухни</button>
-          <button class="filter" type="button" data-filter="wardrobe" aria-pressed="false">Шкафы и гардеробные</button>
+        <div class="works__tools">
+          <div class="filters" role="group" aria-label="Фильтр выполненных работ">
+            <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">Все работы</button>
+            <button class="filter" type="button" data-filter="kitchen" aria-pressed="false">Кухни</button>
+            <button class="filter" type="button" data-filter="wardrobe" aria-pressed="false">Шкафы и гардеробные</button>
+          </div>
+          <div class="rail-nav" role="group" aria-label="Прокрутка витрины">
+            <button class="rail-btn" type="button" data-rail="prev" aria-label="Предыдущие работы" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button class="rail-btn" type="button" data-rail="next" aria-label="Следующие работы"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
         </div>
       </div>
 
-      <div class="works__grid" id="worksGrid">
+      <div class="works__rail" id="worksGrid" tabindex="0" role="region" aria-label="Витрина работ">
         <article class="work work--big" data-cat="kitchen">
           <div class="work__media">
             <img src="assets/img/kitchen-hero.webp" width="960" height="1200" loading="lazy" decoding="async" alt="Угловая кухня до потолка со светлыми матовыми фасадами и подсветкой рабочей зоны">
@@ -680,87 +703,58 @@ a.contact-list__value:hover{color:var(--green-2);text-decoration:underline;text-
           </div>
         </article>
 
-        <article class="work work--tall" data-cat="kitchen">
-          <div class="work__media work__media--classic">
-            <svg class="work__art" viewBox="0 0 640 480" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-              <circle cx="320" cy="236" r="196" stroke="#DFB463" stroke-opacity=".2"/>
-              <circle cx="320" cy="236" r="214" stroke="#DFB463" stroke-opacity=".09"/>
-              <g stroke="#DFB463" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M206 92h228"/>
-                <path d="M216 92c0-15 18-22 30-22h148c12 0 30 7 30 22"/>
-                <path d="M229 70c24-11 158-11 182 0"/>
-                <path d="M214 92v284h212V92"/>
-                <path d="M320 92v284"/>
-                <path d="M234 112h67v244h-67zM339 112h67v244h-67z"/>
-                <path d="M246 126h43v98h-43zM351 126h43v98h-43z"/>
-                <path d="M246 240h43v100h-43zM351 240h43v100h-43z"/>
-                <path d="M204 376h232l10 28H194z"/>
-                <path d="M214 404h212"/>
-              </g>
-              <circle cx="308" cy="252" r="4.4" fill="#DFB463"/>
-              <circle cx="332" cy="252" r="4.4" fill="#DFB463"/>
-              <path d="M544 330c16-30 48-34 62-16-24 24-46 28-62 16Z" fill="#DFB463" fill-opacity=".55"/>
-              <path d="M262 448h116" stroke="#DFB463" stroke-opacity=".35"/>
-              <path d="M320 440c7-11 20-12 26-4-10 2-17 6-22 13-1-5-2-8-4-9Z" fill="#DFB463" fill-opacity=".6"/>
-            </svg>
-            <span class="work__tag">Кухни</span>
-            <span class="work__sketch">Эскиз</span>
+        <article class="work work--tall" data-cat="wardrobe">
+          <div class="work__media">
+            <img src="assets/img/wardrobe-kids.webp" width="560" height="588" loading="lazy" decoding="async" alt="Белый встроенный шкаф в детскую до потолка: матовые фасады, чёрные ручки и три ящика">
+            <span class="work__tag">Шкафы и гардеробные</span>
           </div>
           <div class="work__body">
-            <h3 class="work__title">Кухня в стиле «Классика»</h3>
-            <p class="work__price">345 000 ₽</p>
-            <p class="work__desc">Фрезерованные фасады, классические пропорции и тёплая палитра — для тех, кто любит традиции.</p>
+            <h3 class="work__title">Встроенный шкаф в детскую с ящиками</h3>
+            <p class="work__price work__price--ask">Цена по запросу</p>
+            <p class="work__desc">Белые матовые фасады до потолка, полки, штанга и три ящика — всё продумано для удобного хранения детских вещей.</p>
             <div class="work__foot">
-              <a class="work__cta" href="https://vk.me" target="_blank" rel="noopener" data-copy="Здравствуйте! Хочу узнать расчёт под свои размеры: «Кухня в стиле Классика» (345 000 ₽). Подскажите, пожалуйста, стоимость." data-toast="Запрос скопирован — вставьте его в чат">Узнать расчёт под мои размеры <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+              <a class="work__cta" href="https://vk.me" target="_blank" rel="noopener" data-copy="Здравствуйте! Хочу узнать расчёт под свои размеры: «Встроенный шкаф в детскую с ящиками». Подскажите, пожалуйста, стоимость." data-toast="Запрос скопирован — вставьте его в чат">Узнать расчёт под мои размеры <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
             </div>
           </div>
         </article>
 
-        <article class="work work--big" data-cat="wardrobe">
-          <div class="work__media work__media--wardrobe">
-            <svg class="work__art" viewBox="0 0 640 480" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-              <circle cx="320" cy="240" r="200" stroke="#C99A45" stroke-opacity=".38"/>
-              <g stroke="#1E4D3B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="150" y="66" width="340" height="348" rx="2"/>
-                <path d="M150 92h340M150 388h340"/>
-                <path d="M263 66v348M377 66v348"/>
-                <path d="M166 120h81M166 160h81M166 200h81M166 240h81" stroke-opacity=".26"/>
-                <path d="M150 52h340M150 410h340" stroke-opacity=".42"/>
-                <path d="M182 52v14M458 52v14" stroke-opacity=".42"/>
-              </g>
-              <path d="M247 198v62M393 198v62" stroke="#C99A45" stroke-width="5" stroke-linecap="round"/>
-              <path d="M490 118c22-20 46-20 58-6-18 18-40 22-58 6Z" fill="#C99A45" fill-opacity=".72"/>
-              <path d="M490 118c12-2 28-8 46-20" stroke="#FAF8F4" stroke-width="1.4" stroke-opacity=".65"/>
-              <path d="M226 436h188" stroke="#1E4D3B" stroke-opacity=".35"/>
-            </svg>
-            <span class="work__tag">Шкафы и гардеробные</span>
-            <span class="work__sketch">Эскиз</span>
+        <article class="work work--big" data-cat="kitchen">
+          <div class="work__media">
+            <img src="assets/img/kitchen-graphite.webp" width="1024" height="768" loading="lazy" decoding="async" alt="Кухня с графитовыми верхними шкафами, светлыми нижними фасадами, тёплой подсветкой рабочей зоны и чёрным холодильником">
+            <span class="work__tag">Кухни</span>
           </div>
           <div class="work__body">
-            <h3 class="work__title">Гардеробная и шкаф-купе по размерам</h3>
-            <p class="work__price">190 000 ₽</p>
-            <p class="work__desc">Раздвижные двери, полки и штанги по вашим размерам — гардеробная, которая использует каждый сантиметр.</p>
+            <h3 class="work__title">Графитовая кухня с тёплой подсветкой</h3>
+            <p class="work__price work__price--ask">Цена по запросу</p>
+            <p class="work__desc">Графитовые верхние шкафы, светлые нижние фасады и тёплая подсветка рабочей зоны. Техника встроена, холодильник — в той же графитовой гамме.</p>
             <div class="work__foot">
-              <a class="work__cta" href="https://vk.me" target="_blank" rel="noopener" data-copy="Здравствуйте! Хочу узнать расчёт под свои размеры: «Гардеробная и шкаф-купе по размерам» (190 000 ₽). Подскажите, пожалуйста, стоимость." data-toast="Запрос скопирован — вставьте его в чат">Узнать расчёт под мои размеры <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+              <a class="work__cta" href="https://vk.me" target="_blank" rel="noopener" data-copy="Здравствуйте! Хочу узнать расчёт под свои размеры: «Графитовая кухня с тёплой подсветкой». Подскажите, пожалуйста, стоимость." data-toast="Запрос скопирован — вставьте его в чат">Узнать расчёт под мои размеры <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
             </div>
           </div>
         </article>
       </div>
 
-      <p class="works__note">Цены — из публикаций студии во «ВКонтакте»; итоговая стоимость зависит от размеров, материалов и наполнения.</p>
+      <figure class="works__quote">
+        <blockquote>«Заказали шкаф в детскую в Нью-Мебель и остались очень довольны! … Рекомендуем Нью-Мебель всем, кто ценит качество и заботу о клиентах!»</blockquote>
+        <figcaption>Отзыв клиента · <a href="https://vk.ru/nmebel51" target="_blank" rel="noopener">группа «Нью-Мебель» во «ВКонтакте»</a></figcaption>
+      </figure>
+
+      <p class="works__note">Цены — из публикаций студии во «ВКонтакте»; итоговая стоимость зависит от размеров, материалов и наполнения. Для работ с пометкой «Цена по запросу» расчёт делаем после уточнения размеров.</p>
     </div>
   </section>
 
   <!-- ================= POLAR NIGHT ================= -->
   <section class="polar" aria-labelledby="polar-title">
-    <img class="polar__bg" src="assets/img/kitchen-wide.webp" width="1080" height="1350" loading="lazy" decoding="async" alt="">
-    <div class="wrap polar__inner">
-      <p class="eyebrow eyebrow--gold">Нью-Мебель · Мурманск</p>
-      <h2 class="display-2" id="polar-title">Уют для долгой <em>полярной ночи</em></h2>
-      <p class="polar__text">Тёплый свет в рабочей зоне, фасады до потолка и продуманное хранение для всей семьи. Спроектируем кухню, в которую хочется возвращаться.</p>
-      <div class="polar__actions">
-        <a class="btn btn--gold" href="https://vk.me" target="_blank" rel="noopener" data-copy="Здравствуйте! Хочу обсудить проект кухни с «Нью-Мебель»." data-toast="Сообщение скопировано — вставьте его в чат">Обсудить проект в ВК <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
-        <a class="btn btn--outline-light" href="tel:+79633619503">+7 (963) 361-95-03</a>
+    <img class="polar__bg" src="assets/img/kitchen-sage.webp" width="1280" height="640" loading="lazy" decoding="async" alt="">
+    <div class="wrap">
+      <div class="polar__inner">
+        <p class="eyebrow eyebrow--gold">Нью-Мебель · Мурманск</p>
+        <h2 class="display-2" id="polar-title">Уют для долгой <em>полярной ночи</em></h2>
+        <p class="polar__text">Тёплый свет в рабочей зоне, фасады до потолка и хранение для всей семьи.</p>
+        <div class="polar__actions">
+          <a class="btn btn--gold" href="https://vk.me" target="_blank" rel="noopener" data-copy="Здравствуйте! Хочу обсудить проект кухни с «Нью-Мебель»." data-toast="Сообщение скопировано — вставьте его в чат">Обсудить проект в ВК <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn--outline-light" href="tel:+79633619503">+7 (963) 361-95-03</a>
+        </div>
       </div>
     </div>
   </section>
@@ -770,7 +764,7 @@ a.contact-list__value:hover{color:var(--green-2);text-decoration:underline;text-
     <div class="wrap showroom__grid">
       <div class="showroom__copy">
         <p class="eyebrow">Шоурум в Мурманске</p>
-        <h2 class="display-2" id="showroom-title">Приезжайте в шоурум — <em>покажем материалы и проекты</em></h2>
+        <h2 class="display-2" id="showroom-title">Приезжайте в <em>шоурум</em></h2>
         <p class="section-sub">Образцы фасадов и фурнитуры, готовые решения и бесплатный 3D-проект вашей кухни. Приём — по предварительной записи, чтобы мы могли уделить вам время.</p>
         <ul class="contact-list">
           <li>
@@ -809,11 +803,16 @@ a.contact-list__value:hover{color:var(--green-2);text-decoration:underline;text-
         </div>
       </div>
       <div class="showroom__media">
-        <a class="showroom__banner" href="https://vk.ru/nmebel51" target="_blank" rel="noopener" data-copy="Здравствуйте! Хочу посмотреть свежие работы «Нью-Мебель»." data-toast="Сообщение скопировано — вставьте его в чат" aria-label="Открыть сообщество «Нью-Мебель» во ВКонтакте">
-          <img src="assets/img/vk-banner.webp" width="922" height="304" loading="lazy" decoding="async" alt="Баннер «Нью-Мебель»: кухни, шкафы-купе, гардеробные — собственное производство, более 15 лет, бесплатный выезд дизайнера">
-        </a>
+        <div class="showroom__banner-wrap">
+          <a class="showroom__banner" href="https://vk.ru/nmebel51" target="_blank" rel="noopener" data-copy="Здравствуйте! Хочу посмотреть свежие работы «Нью-Мебель»." data-toast="Сообщение скопировано — вставьте его в чат" aria-label="Открыть сообщество «Нью-Мебель» во ВКонтакте">
+            <img src="assets/img/vk-banner.webp" width="922" height="304" loading="lazy" decoding="async" alt="Баннер «Нью-Мебель»: кухни, шкафы-купе, гардеробные — собственное производство, более 15 лет, бесплатный выезд дизайнера">
+          </a>
+          <figure class="showroom__sample">
+            <img src="assets/img/facade-parrini.webp" width="480" height="640" loading="lazy" decoding="async" alt="Образец фасада с фрезеровкой «Паррини-2» в шоуруме «Нью-Мебель»">
+          </figure>
+        </div>
         <div class="showroom__caption">
-          <span>Свежие проекты и цены — во «ВКонтакте»</span>
+          <span>Свежие проекты и цены — во «ВКонтакте»<small>На фото — образец фасада «Паррини-2» из шоурума</small></span>
           <span class="showroom__links">
             <a href="https://vk.ru/nmebel51" target="_blank" rel="noopener">Группа ВК <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
             <a href="https://vk.ru/market-102917266" target="_blank" rel="noopener">Услуги и цены <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
@@ -1102,8 +1101,42 @@ a.contact-list__value:hover{color:var(--green-2);text-decoration:underline;text-
           card.classList.remove('is-in');
         }
       });
+      if (rail) {
+        rail.scrollLeft = 0;
+        window.requestAnimationFrame(updateRail);
+      }
     });
   });
+
+  /* ---------- Works rail ---------- */
+  var rail = document.getElementById('worksGrid');
+  var railPrev = document.querySelector('.rail-btn[data-rail="prev"]');
+  var railNext = document.querySelector('.rail-btn[data-rail="next"]');
+
+  function updateRail() {
+    if (!rail) return;
+    var max = rail.scrollWidth - rail.clientWidth;
+    if (railPrev) railPrev.disabled = rail.scrollLeft <= 8;
+    if (railNext) railNext.disabled = rail.scrollLeft >= max - 8 || max <= 8;
+  }
+
+  if (rail) {
+    [railPrev, railNext].forEach(function (button) {
+      if (!button) return;
+      button.addEventListener('click', function () {
+        var direction = button.dataset.rail === 'next' ? 1 : -1;
+        var card = rail.querySelector('.work:not([hidden])');
+        var step = card ? card.getBoundingClientRect().width + 24 : 300;
+        rail.scrollBy({
+          left: direction * step,
+          behavior: reduceMotion.matches ? 'auto' : 'smooth'
+        });
+      });
+    });
+    rail.addEventListener('scroll', updateRail, { passive: true });
+    window.addEventListener('resize', updateRail);
+    updateRail();
+  }
 })();
 </script>
 </body>
