@@ -108,10 +108,21 @@
 
   /* projects */
   .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
-  .filter { appearance: none; font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--bg-2); color: var(--muted); font-size: 13px; font-weight: 700; padding: 9px 16px; border-radius: 999px; transition: color .2s, border-color .2s, background .2s, box-shadow .2s; }
+  .filter { appearance: none; font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--bg-2); color: var(--muted); font-size: 13px; font-weight: 700; padding: 9px 16px; border-radius: 999px; white-space: nowrap; transition: color .2s, border-color .2s, background .2s, box-shadow .2s; }
   .filter:hover { color: var(--text); border-color: #3a4656; }
   .filter.is-active { color: #140b06; border-color: transparent; background: linear-gradient(135deg, var(--accent), #ff8a4c); box-shadow: 0 8px 20px rgba(255,107,53,.22); }
   .filter:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+  .filter-count { font-variant-numeric: tabular-nums; opacity: .72; }
+  @keyframes filterIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .card.filter-in { animation: filterIn .32s ease both; }
+  @media (max-width: 960px) {
+    .filters { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; white-space: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 2px 2px 6px; }
+    .filters::-webkit-scrollbar { display: none; }
+    .filter { flex: 0 0 auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card.filter-in { animation: none; }
+  }
   .cards { display: grid; gap: 22px; }
   .card[hidden] { display: none; }
   .card { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
@@ -395,16 +406,16 @@
       </div>
 
       <div class="filters" role="tablist" aria-label="Filter projects by sector">
-        <button type="button" class="filter is-active" data-filter="all" role="tab" aria-selected="true">All</button>
-        <button type="button" class="filter" data-filter="auto" role="tab" aria-selected="false">Automotive</button>
-        <button type="button" class="filter" data-filter="food" role="tab" aria-selected="false">Food &amp; delivery</button>
-        <button type="button" class="filter" data-filter="shops" role="tab" aria-selected="false">Retail &amp; services</button>
-        <button type="button" class="filter" data-filter="it" role="tab" aria-selected="false">IT &amp; software</button>
+        <button type="button" class="filter is-active" data-filter="all" role="tab" aria-selected="true" aria-controls="cards">All<span class="filter-count"></span></button>
+        <button type="button" class="filter" data-filter="auto" role="tab" aria-selected="false" aria-controls="cards">Automotive<span class="filter-count"></span></button>
+        <button type="button" class="filter" data-filter="build" role="tab" aria-selected="false" aria-controls="cards">Construction &amp; Repair<span class="filter-count"></span></button>
+        <button type="button" class="filter" data-filter="shop" role="tab" aria-selected="false" aria-controls="cards">E-commerce &amp; Delivery<span class="filter-count"></span></button>
+        <button type="button" class="filter" data-filter="service" role="tab" aria-selected="false" aria-controls="cards">Services<span class="filter-count"></span></button>
       </div>
 
-      <div class="cards">
+      <div class="cards" id="cards">
 
-        <article class="card" data-category="auto it">
+        <article class="card" data-category="auto">
           <a class="card-media" href="../cases-en/apex-detailing/" target="_blank" rel="noopener">
             <span class="tag">Detailing &amp; Mini App · premium service</span>
             <img src="../shots-en/apex-detailing.webp" alt="APEX DETAILING — detailing studio and Telegram Mini App" loading="eager" fetchpriority="high" decoding="async">
@@ -424,7 +435,7 @@
           </div>
         </article>
 
-        <article class="card" data-category="auto">
+        <article class="card" data-category="build">
           <a class="card-media" href="../cases-en/covin/" target="_blank" rel="noopener">
             <span class="tag">Car wash &amp; dry cleaning · Warsaw</span>
             <img src="../shots-en/covin.webp" alt="COVIN car wash and dry-cleaning chain — homepage" loading="lazy" decoding="async">
@@ -439,7 +450,7 @@
           </div>
         </article>
 
-        <article class="card" data-category="shops">
+        <article class="card" data-category="shop">
           <a class="card-media" href="../cases-en/stilyagi/" target="_blank" rel="noopener">
             <span class="tag">Clothing boutique · Warsaw</span>
             <img src="../shots-en/stilyagi.webp" alt="Stilyagi clothing boutique website — homepage" loading="lazy" decoding="async">
@@ -454,7 +465,7 @@
           </div>
         </article>
 
-        <article class="card" data-category="food">
+        <article class="card" data-category="shop">
           <a class="card-media" href="../cases-en/sushi/" target="_blank" rel="noopener">
             <span class="tag">Food delivery · commercial project</span>
             <img src="../shots-en/sushi-sell.webp" alt="Sushi Sell delivery landing page — homepage" loading="lazy" decoding="async">
@@ -474,7 +485,7 @@
           </div>
         </article>
 
-        <article class="card" data-category="food">
+        <article class="card" data-category="shop">
           <a class="card-media" href="../cases-en/pekarnya/" target="_blank" rel="noopener">
             <span class="tag">Bakery · local business</span>
             <img src="../shots-en/pekarnya.webp" alt="Ziarno &amp; Karmel bakery website — homepage" loading="lazy" decoding="async">
@@ -494,7 +505,7 @@
           </div>
         </article>
 
-        <article class="card" data-category="shops">
+        <article class="card" data-category="service">
           <a class="card-media" href="../cases-en/barbershop/" target="_blank" rel="noopener">
             <span class="tag">Barbershop · local business</span>
             <img src="../shots-en/barbershop.webp" alt="STAY SHARP barbershop landing page — homepage" loading="lazy" decoding="async">
@@ -554,7 +565,7 @@
           </div>
         </article>
 
-        <article class="card" data-category="shops">
+        <article class="card" data-category="service">
           <a class="card-media" href="../cases-en/gamer-help/" target="_blank" rel="noopener">
             <span class="tag">Service centre · Warsaw</span>
             <picture>
@@ -577,7 +588,7 @@
           </div>
         </article>
 
-        <article class="card" data-category="it">
+        <article class="card" data-category="service">
           <a class="card-media" href="../cases-en/legaltech-pm/" target="_blank" rel="noopener">
             <span class="tag">Portfolio · IT Project Manager</span>
             <img src="../shots-en/legaltech-pm.webp" alt="Portfolio of Alexey Kanatov, IT Project Manager in LegalTech" loading="lazy" decoding="async">
@@ -597,7 +608,7 @@
           </div>
         </article>
 
-        <article class="card" data-category="it">
+        <article class="card" data-category="service">
           <a class="card-media" href="../cases-en/dashboard/" target="_blank" rel="noopener">
             <span class="tag">Analytics · sales team</span>
             <img src="../shots-en/dashboard.webp" alt="Sales manager daily plan dashboard" loading="lazy" decoding="async">
@@ -617,7 +628,7 @@
           </div>
         </article>
 
-        <article class="card" data-category="shops">
+        <article class="card" data-category="build">
           <a class="card-media" href="https://fireshafii.github.io/stroimperm59/" target="_blank" rel="noopener">
             <span class="tag">Construction · turnkey timber homes</span>
             <img src="../shots-en/stroimperm59.webp" alt="BuildPerm59 — turnkey timber and frame homes" loading="lazy" decoding="async">
@@ -868,23 +879,61 @@
 
 <script>
   (function () {
-    var filters = document.querySelectorAll('.filter');
-    var cards = document.querySelectorAll('.cards .card');
+    var filters = Array.prototype.slice.call(document.querySelectorAll('.filter'));
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.cards .card'));
     if (!filters.length || !cards.length) return;
+    var valid = {};
+    filters.forEach(function (btn) { valid[btn.getAttribute('data-filter')] = btn; });
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function countFor(cat) {
+      if (cat === 'all') return cards.length;
+      return cards.filter(function (card) {
+        return (card.getAttribute('data-category') || '').split(/\s+/).indexOf(cat) !== -1;
+      }).length;
+    }
+
+    filters.forEach(function (btn) {
+      var count = btn.querySelector('.filter-count');
+      if (count) count.textContent = ' (' + countFor(btn.getAttribute('data-filter')) + ')';
+    });
+
+    function select(cat, animate, updateHash) {
+      if (!valid[cat]) return;
+      filters.forEach(function (b) {
+        var on = b.getAttribute('data-filter') === cat;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      cards.forEach(function (card) {
+        var cats = (card.getAttribute('data-category') || '').split(/\s+/);
+        var show = cat === 'all' || cats.indexOf(cat) !== -1;
+        card.hidden = !show;
+        if (show && animate && !reduceMotion) {
+          card.classList.remove('filter-in');
+          void card.offsetWidth;
+          card.classList.add('filter-in');
+        }
+      });
+      if (updateHash && window.history && history.replaceState) {
+        try {
+          history.replaceState(null, '', cat === 'all' ? location.pathname + location.search : '#' + cat);
+        } catch (err) {}
+      }
+    }
+
     filters.forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var cat = btn.getAttribute('data-filter');
-        filters.forEach(function (b) {
-          var on = b === btn;
-          b.classList.toggle('is-active', on);
-          b.setAttribute('aria-selected', on ? 'true' : 'false');
-        });
-        cards.forEach(function (card) {
-          var cats = (card.getAttribute('data-category') || '').split(/\s+/);
-          card.hidden = !(cat === 'all' || cats.indexOf(cat) !== -1);
-        });
+        select(btn.getAttribute('data-filter'), true, true);
       });
     });
+
+    function fromHash() {
+      var cat = (location.hash || '').replace(/^#/, '').toLowerCase();
+      if (cat && valid[cat]) select(cat, false, false);
+    }
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
   })();
   (function () {
     var sumEl = document.getElementById('calc-sum');

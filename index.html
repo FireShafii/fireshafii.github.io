@@ -107,16 +107,26 @@
 
   /* projects */
   .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
-  .filter { appearance: none; font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--bg-2); color: var(--muted); font-size: 13px; font-weight: 700; padding: 9px 16px; border-radius: 999px; transition: color .2s, border-color .2s, background .2s, box-shadow .2s; }
+  .filter { appearance: none; font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--bg-2); color: var(--muted); font-size: 13px; font-weight: 700; padding: 9px 16px; border-radius: 999px; white-space: nowrap; transition: color .2s, border-color .2s, background .2s, box-shadow .2s; }
   .filter:hover { color: var(--text); border-color: #3a4656; }
   .filter.is-active { color: #140b06; border-color: transparent; background: linear-gradient(135deg, var(--accent), #ff8a4c); box-shadow: 0 8px 20px rgba(255,107,53,.22); }
   .filter:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+  .filter-count { font-variant-numeric: tabular-nums; opacity: .72; }
+  @keyframes filterIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .card.filter-in { animation: filterIn .32s ease both; }
+  @media (max-width: 960px) {
+    .filters { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; white-space: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 2px 2px 6px; }
+    .filters::-webkit-scrollbar { display: none; }
+    .filter { flex: 0 0 auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card.filter-in { animation: none; }
+  }
   .cards { display: grid; gap: 22px; }
   .card[hidden] { display: none; }
   .card { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-  .card-media { position: relative; min-height: 340px; background: #0e1218; display: block; overflow: hidden; }
-  .card-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; transition: transform .5s ease; }
-  .card-media:hover img { transform: scale(1.03); }
+  .card-media { position: relative; min-height: 340px; background: radial-gradient(120% 90% at 50% 0%, #1a2029 0%, #0e1218 70%); display: block; overflow: hidden; }
+  .card-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: top center; }
   .card-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 62%, rgba(11,13,16,.55)); pointer-events: none; }
   .card-media .tag { position: absolute; top: 14px; left: 14px; z-index: 2; padding: 6px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(11,13,16,.75); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(6px); }
   .card-body { padding: 26px 26px 24px; display: flex; flex-direction: column; gap: 12px; }
@@ -391,16 +401,16 @@
       </div>
 
       <div class="filters" role="tablist" aria-label="Фильтр проектов по нише">
-        <button type="button" class="filter is-active" data-filter="all" role="tab" aria-selected="true">Все</button>
-        <button type="button" class="filter" data-filter="auto" role="tab" aria-selected="false">Автобизнес</button>
-        <button type="button" class="filter" data-filter="food" role="tab" aria-selected="false">Еда и доставка</button>
-        <button type="button" class="filter" data-filter="shops" role="tab" aria-selected="false">Магазины и услуги</button>
-        <button type="button" class="filter" data-filter="it" role="tab" aria-selected="false">IT и сервисы</button>
+        <button type="button" class="filter is-active" data-filter="all" role="tab" aria-selected="true" aria-controls="cards">Все<span class="filter-count"></span></button>
+        <button type="button" class="filter" data-filter="auto" role="tab" aria-selected="false" aria-controls="cards">Автобизнес<span class="filter-count"></span></button>
+        <button type="button" class="filter" data-filter="build" role="tab" aria-selected="false" aria-controls="cards">Стройка и ремонт<span class="filter-count"></span></button>
+        <button type="button" class="filter" data-filter="shop" role="tab" aria-selected="false" aria-controls="cards">Магазины и доставка<span class="filter-count"></span></button>
+        <button type="button" class="filter" data-filter="service" role="tab" aria-selected="false" aria-controls="cards">Услуги и сервисы<span class="filter-count"></span></button>
       </div>
 
-      <div class="cards">
+      <div class="cards" id="cards">
 
-        <article class="card" data-category="auto it">
+        <article class="card" data-category="auto">
           <a class="card-media" href="./cases/apex-detailing/" target="_blank" rel="noopener">
             <span class="tag">Детейлинг и Mini App · премиум-сервис</span>
             <picture>
@@ -424,7 +434,7 @@
           </div>
         </article>
 
-        <article class="card" data-category="auto">
+        <article class="card" data-category="build">
           <a class="card-media" href="./cases/covin/" target="_blank" rel="noopener">
             <span class="tag">Автомойка и химчистка · Миасс / Чебаркуль</span>
             <img src="shots/covin.webp" alt="Сайт сети автомоек и химчисток COVIN — первый экран" loading="lazy" decoding="async">
@@ -439,7 +449,7 @@
           </div>
         </article>
 
-        <article class="card" data-category="shops">
+        <article class="card" data-category="shop">
           <a class="card-media" href="./cases/stilyagi/" target="_blank" rel="noopener">
             <span class="tag">Магазин одежды · Миасс</span>
             <img src="shots/stilyagi.webp" alt="Сайт магазина одежды «Стиляги» — первый экран" loading="lazy" decoding="async">
@@ -454,7 +464,7 @@
           </div>
         </article>
 
-        <article class="card" data-category="food">
+        <article class="card" data-category="shop">
           <a class="card-media" href="./cases/sushi/" target="_blank" rel="noopener">
             <span class="tag">Доставка · коммерческий</span>
             <img src="shots/sushi-sell.webp" alt="Лендинг доставки суши «Суши Sell» — первый экран" loading="lazy" decoding="async">
@@ -474,7 +484,7 @@
           </div>
         </article>
 
-        <article class="card" data-category="food">
+        <article class="card" data-category="shop">
           <a class="card-media" href="./cases/pekarnya/" target="_blank" rel="noopener">
             <span class="tag">Пекарня · локальный бизнес</span>
             <img src="shots/pekarnya.webp" alt="Сайт пекарни «Зерно &amp; Карамель» — первый экран" loading="lazy" decoding="async">
@@ -494,7 +504,7 @@
           </div>
         </article>
 
-        <article class="card" data-category="shops">
+        <article class="card" data-category="service">
           <a class="card-media" href="./cases/barbershop/" target="_blank" rel="noopener">
             <span class="tag">Барбершоп · локальный бизнес</span>
             <img src="shots/barbershop.webp" alt="Лендинг барбершопа «STAY SHARP» — первый экран" loading="lazy" decoding="async">
@@ -554,7 +564,7 @@
           </div>
         </article>
 
-        <article class="card" data-category="shops">
+        <article class="card" data-category="service">
           <a class="card-media" href="https://fireshafii.github.io/gamer-help-ekb/" target="_blank" rel="noopener">
             <span class="tag">Сервисный центр · Екатеринбург</span>
             <picture>
@@ -577,7 +587,7 @@
           </div>
         </article>
 
-        <article class="card" data-category="it">
+        <article class="card" data-category="service">
           <a class="card-media" href="./cases/legaltech-pm/" target="_blank" rel="noopener">
             <span class="tag">Портфолио · IT Project Manager</span>
             <img src="shots/legaltech-pm.webp" alt="Портфолио Алексея Канатова, IT Project Manager в LegalTech" loading="lazy" decoding="async">
@@ -597,7 +607,7 @@
           </div>
         </article>
 
-        <article class="card" data-category="it">
+        <article class="card" data-category="service">
           <a class="card-media" href="./cases/dashboard/" target="_blank" rel="noopener">
             <span class="tag">Аналитика · отдел продаж</span>
             <img src="shots/dashboard.webp" alt="Дашборд «Дневной план менеджера по продажам»" loading="lazy" decoding="async">
@@ -617,7 +627,7 @@
           </div>
         </article>
 
-        <article class="card" data-category="shops">
+        <article class="card" data-category="build">
           <a class="card-media" href="https://fireshafii.github.io/stroimperm59/" target="_blank" rel="noopener">
             <span class="tag">Строительство · дома и бани под ключ</span>
             <img src="shots/stroimperm59.webp" alt="СтроимПермь59 — дома и бани под ключ в Перми" loading="lazy" decoding="async">
@@ -866,23 +876,61 @@
 
 <script>
   (function () {
-    var filters = document.querySelectorAll('.filter');
-    var cards = document.querySelectorAll('.cards .card');
+    var filters = Array.prototype.slice.call(document.querySelectorAll('.filter'));
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.cards .card'));
     if (!filters.length || !cards.length) return;
+    var valid = {};
+    filters.forEach(function (btn) { valid[btn.getAttribute('data-filter')] = btn; });
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function countFor(cat) {
+      if (cat === 'all') return cards.length;
+      return cards.filter(function (card) {
+        return (card.getAttribute('data-category') || '').split(/\s+/).indexOf(cat) !== -1;
+      }).length;
+    }
+
+    filters.forEach(function (btn) {
+      var count = btn.querySelector('.filter-count');
+      if (count) count.textContent = ' (' + countFor(btn.getAttribute('data-filter')) + ')';
+    });
+
+    function select(cat, animate, updateHash) {
+      if (!valid[cat]) return;
+      filters.forEach(function (b) {
+        var on = b.getAttribute('data-filter') === cat;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      cards.forEach(function (card) {
+        var cats = (card.getAttribute('data-category') || '').split(/\s+/);
+        var show = cat === 'all' || cats.indexOf(cat) !== -1;
+        card.hidden = !show;
+        if (show && animate && !reduceMotion) {
+          card.classList.remove('filter-in');
+          void card.offsetWidth;
+          card.classList.add('filter-in');
+        }
+      });
+      if (updateHash && window.history && history.replaceState) {
+        try {
+          history.replaceState(null, '', cat === 'all' ? location.pathname + location.search : '#' + cat);
+        } catch (err) {}
+      }
+    }
+
     filters.forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var cat = btn.getAttribute('data-filter');
-        filters.forEach(function (b) {
-          var on = b === btn;
-          b.classList.toggle('is-active', on);
-          b.setAttribute('aria-selected', on ? 'true' : 'false');
-        });
-        cards.forEach(function (card) {
-          var cats = (card.getAttribute('data-category') || '').split(/\s+/);
-          card.hidden = !(cat === 'all' || cats.indexOf(cat) !== -1);
-        });
+        select(btn.getAttribute('data-filter'), true, true);
       });
     });
+
+    function fromHash() {
+      var cat = (location.hash || '').replace(/^#/, '').toLowerCase();
+      if (cat && valid[cat]) select(cat, false, false);
+    }
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
   })();
   (function () {
     var sumEl = document.getElementById('calc-sum');
