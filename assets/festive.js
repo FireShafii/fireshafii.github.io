@@ -1,25 +1,26 @@
-/* Festive mode — evening Christmas market, matte glass and a music-box waltz.
+/* Festive mode — evening Christmas market, matte glass and the real recording.
    State: localStorage "festive_mode" ("1" default; "0" = off),
-          localStorage "festive_snow_level" (10..100, default 35, <=45 on phones).
+          localStorage "festive_snow_level" (10..100, default 60, <=45 on phones).
    The background, pine and ornaments are local files in assets/festive/.
-   The Web Audio melody is synthesized locally and starts only on a click. */
+   "Spirit of the Season" plays from the local MP3 and starts only on a click. */
 (function () {
   'use strict';
 
   var STORAGE_KEY = 'festive_mode';
   var SNOW_KEY = 'festive_snow_level';
+  var SNOW_VERSION_KEY = 'festive_snow_version';
+  var SNOW_VERSION = '2';
   var SNOW_MIN = 10;
   var SNOW_MAX = 100;
   var SNOW_MOBILE_MAX = 45;
-  var SNOW_DEFAULT = 35;
+  var SNOW_DEFAULT = 60;
   var SNOW_COUNT = SNOW_DEFAULT;
-  var MASTER_GAIN = 0.13;
-  var NOTE_ATTACK = 0.03;
-  var NOTE_DECAY = 1.4;
+  var MUSIC_FILE = 'spirit-of-the-season.mp3';
+  var MUSIC_VOLUME = 0.55;
   var PHOTO_PAGE = 'https://commons.wikimedia.org/wiki/File:2025_Krak%C3%B3w_jarmark_bo%C5%BConarodzeniowy_13.jpg';
 
   var FLAKE_SVG =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" aria-hidden="true" focusable="false">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">' +
       '<path d="M12 1.5v21M2.9 6.75l18.2 10.5M2.9 17.25l18.2-10.5"/>' +
       '<path d="M12 5.1 9.6 3M12 5.1l2.4-2.1M12 18.9l-2.4 2.1M12 18.9l2.4 2.1M5.8 8.4 5.2 5.4M5.8 8.4 3.1 7.9M18.2 15.6l.6 3M18.2 15.6l2.7.5M5.8 15.6l-2.7.5M5.8 15.6l-.6 3M18.2 8.4l.6-3M18.2 8.4l2.7-.5"/>' +
     '</svg>';
@@ -37,7 +38,7 @@
       musicAriaOff: 'Включить мелодию «Spirit of the Season»',
       musicAriaOn: 'Выключить мелодию «Spirit of the Season»',
       musicTitle: 'Spirit of the Season',
-      musicMeta: 'Spirit of the Season · Alan Silvestri',
+      musicMeta: 'Spirit of the Season · Alan Silvestri · The Polar Express',
       photoCredit: 'Фото: Zala · CC BY-SA 4.0',
       turnOff: 'Выключить новогодний режим'
     },
@@ -53,7 +54,7 @@
       musicAriaOff: 'Play “Spirit of the Season”',
       musicAriaOn: 'Stop “Spirit of the Season”',
       musicTitle: 'Spirit of the Season',
-      musicMeta: 'Spirit of the Season · Alan Silvestri',
+      musicMeta: 'Spirit of the Season · Alan Silvestri · The Polar Express',
       photoCredit: 'Photo: Zala · CC BY-SA 4.0',
       turnOff: 'Turn off holiday mode'
     },
@@ -69,7 +70,7 @@
       musicAriaOff: 'Włącz „Spirit of the Season”',
       musicAriaOn: 'Zatrzymaj „Spirit of the Season”',
       musicTitle: 'Spirit of the Season',
-      musicMeta: 'Spirit of the Season · Alan Silvestri',
+      musicMeta: 'Spirit of the Season · Alan Silvestri · The Polar Express',
       photoCredit: 'Zdjęcie: Zala · CC BY-SA 4.0',
       turnOff: 'Wyłącz tryb świąteczny'
     },
@@ -85,56 +86,11 @@
       musicAriaOff: '„Spirit of the Season“ abspielen',
       musicAriaOn: '„Spirit of the Season“ stoppen',
       musicTitle: 'Spirit of the Season',
-      musicMeta: 'Spirit of the Season · Alan Silvestri',
+      musicMeta: 'Spirit of the Season · Alan Silvestri · The Polar Express',
       photoCredit: 'Foto: Zala · CC BY-SA 4.0',
       turnOff: 'Festlichen Modus ausschalten'
     }
   };
-
-  /* ---------- the waltz: Ab major, 3/4, 108 BPM ----------
-     The tune is a gentle music-box reading of the main "Spirit of the
-     Season" phrase (C–Db–Eb–Ab / Db–Ab–Bb / Ab–C), followed by the
-     eighth-note play-on motif from the score.  Every bar is three beats. */
-  var THEME = {
-    name: 'Spirit of the Season',
-    composer: 'Alan Silvestri',
-    source: 'The Polar Express',
-    meter: '3/4',
-    bpm: 108
-  };
-  var BPM = THEME.bpm;
-  var BEAT = 60 / BPM;
-  var BEATS_PER_BAR = 3;
-  var BARS_IN_LOOP = 18;
-
-  var CHORDS = {
-    Ab: { bass: 44, tones: [51, 56, 60], sparkle: [84, 87, 80] },
-    Db: { bass: 49, tones: [56, 61, 65], sparkle: [80, 85, 77] },
-    Bbm7: { bass: 46, tones: [53, 58, 61, 68], sparkle: [82, 85, 80] },
-    Eb: { bass: 51, tones: [58, 63, 67], sparkle: [79, 82, 87] }
-  };
-
-  /* [MIDI note, beats, optional velocity].  Each bar sums to 3 beats. */
-  var BARS = [
-    { chord: 'Ab', notes: [[75, 0.5, 0.80], [80, 0.5, 0.80], [84, 0.5, 0.85], [87, 0.5, 0.85], [84, 0.5, 0.80], [80, 0.5, 0.78]] },
-    { chord: 'Db', notes: [[73, 0.5, 0.80], [77, 0.5, 0.80], [80, 0.5, 0.85], [85, 0.5, 0.85], [80, 0.5, 0.80], [77, 0.5, 0.78]] },
-    { chord: 'Ab', notes: [[72, 0.5], [73, 0.5], [75, 1], [80, 1]] },
-    { chord: 'Bbm7', notes: [[73, 1], [80, 1], [70, 1]] },
-    { chord: 'Ab', notes: [[80, 1], [72, 2]] },
-    { chord: 'Ab', notes: [[72, 0.5], [73, 0.5], [75, 1], [80, 1]] },
-    { chord: 'Bbm7', notes: [[73, 1], [80, 1], [70, 1]] },
-    { chord: 'Ab', notes: [[80, 1], [72, 1.5], [75, 0.5]] },
-    { chord: 'Bbm7', kind: 'b', notes: [[75, 0.5], [75, 0.5], [73, 0.5], [72, 0.5], [70, 0.5], [68, 0.5]] },
-    { chord: 'Eb', kind: 'b', notes: [[70, 0.5], [72, 0.5], [75, 0.5], [75, 0.5], [73, 0.5], [72, 0.5]] },
-    { chord: 'Ab', kind: 'b', notes: [[70, 0.5], [68, 0.5], [70, 0.5], [75, 0.5], [75, 0.5], [73, 0.5]] },
-    { chord: 'Db', kind: 'b', notes: [[85, 0.5], [84, 0.5], [82, 0.5], [80, 0.5], [82, 0.5], [84, 0.5]] },
-    { chord: 'Ab', notes: [[72, 0.5], [73, 0.5], [75, 1], [80, 1]] },
-    { chord: 'Bbm7', notes: [[73, 1], [80, 1], [70, 1]] },
-    { chord: 'Ab', notes: [[80, 1], [72, 2]] },
-    { chord: 'Ab', notes: [[72, 0.5], [73, 0.5], [75, 1], [80, 1]] },
-    { chord: 'Bbm7', notes: [[73, 1], [80, 1], [70, 1]] },
-    { chord: 'Ab', notes: [[80, 1], [72, 2]] }
-  ];
 
   /* Fourteen soft warm glows; they sit over the photograph and under the glass. */
   var GLOWS = [
@@ -155,12 +111,7 @@
   ];
 
   var AUDIO = {
-    ctx: null,
-    input: null,
-    master: null,
-    timer: null,
-    closeTimer: null,
-    nextStart: 0
+    el: null
   };
 
   var state = true;
@@ -237,9 +188,127 @@
     return out;
   }
 
+  /* Snow-covered Christmas trees for the side fields: layered real pine
+     boughs, a dark needle core, snow clumps, warm lights, baubles and a star. */
+  function buildSpruceMarkup() {
+    var rand = seededRandom(0x5C0F);
+    var tiers = [
+      { top: 3, w: 16, rot: -1.4 },
+      { top: 10, w: 23, rot: 1.1 },
+      { top: 18, w: 30, rot: -1.0 },
+      { top: 27, w: 38, rot: 1.3 },
+      { top: 37, w: 47, rot: -1.1 },
+      { top: 48, w: 57, rot: 1.0 },
+      { top: 60, w: 67, rot: -0.9 },
+      { top: 73, w: 78, rot: 0.8 },
+      { top: 84, w: 88, rot: -0.7 }
+    ];
+    var out =
+      '<div class="festive-spruce">' +
+        '<div class="festive-spruce__glow"></div>' +
+        '<div class="festive-spruce__core"></div>' +
+        '<div class="festive-spruce__trunk"></div>';
+    for (var i = 0; i < tiers.length; i++) {
+      var tier = tiers[i];
+      out +=
+        '<div class="festive-spruce__tier" style="--top:' + f(tier.top) + '%;--w:' + f(tier.w) + '%;--rot:' + f(tier.rot) + 'deg">' +
+          '<span class="festive-spruce__bough festive-spruce__bough--left"></span>' +
+          '<span class="festive-spruce__bough festive-spruce__bough--right"></span>' +
+        '</div>';
+    }
+
+    var snow = [];
+    for (var s = 0; s < tiers.length; s++) {
+      var cap = tiers[s].w * 0.56;
+      var capY = tiers[s].top + 2.2 + rand() * 1.8;
+      var capA = 0.78 + rand() * 0.16;
+      snow.push(
+        'radial-gradient(ellipse ' + f(cap) + '% ' + f(1.8 + rand() * 0.8) + '% at 50% ' + f(capY) + '%,' +
+        'rgba(255,255,255,' + f(capA) + ') 0%,' +
+        'rgba(230,243,255,' + f(capA * 0.62) + ') 40%,' +
+        'rgba(230,243,255,0) 74%)'
+      );
+      for (var k = 0; k < 5; k++) {
+        var sx = k === 0 ? 42 + rand() * 16 : 8 + rand() * 84;
+        var sy = tiers[s].top + 1 + rand() * 6.5;
+        var rx = 2.0 + rand() * 6.5;
+        var ry = 0.8 + rand() * 1.6;
+        var sa = 0.72 + rand() * 0.26;
+        snow.push(
+          'radial-gradient(ellipse ' + f(rx) + '% ' + f(ry) + '% at ' + f(sx) + '% ' + f(sy) + '%,' +
+          'rgba(255,255,255,' + f(sa) + ') 0%,' +
+          'rgba(230,243,255,' + f(sa * 0.68) + ') 42%,' +
+          'rgba(230,243,255,0) 72%)'
+        );
+      }
+    }
+    for (var d = 0; d < 22; d++) {
+      var dx = rand() * 100;
+      var dy = rand() * 100;
+      var dr = 0.55 + rand() * 0.9;
+      var da = 0.55 + rand() * 0.35;
+      snow.push(
+        'radial-gradient(ellipse ' + f(dr) + '% ' + f(dr) + '% at ' + f(dx) + '% ' + f(dy) + '%,' +
+        'rgba(255,255,255,' + f(da) + ') 0%,rgba(255,255,255,0) 100%)'
+      );
+    }
+    out += '<div class="festive-spruce__snow" style="background-image:' + snow.join(',') + '"></div>';
+
+    var palette = ['#FFF6DE', '#FFE4A8', '#FFD27A', '#FF8A70', '#E6F3FF'];
+    var lights = '';
+    for (var l = 0; l < tiers.length; l++) {
+      for (var m = 0; m < 2; m++) {
+        var lx = 14 + rand() * 72;
+        var ly = tiers[l].top + 2 + rand() * 9;
+        var ls = 3.2 + rand() * 2.8;
+        var lc = palette[Math.floor(rand() * palette.length)];
+        var ld = 2.8 + rand() * 2.6;
+        var ldelay = -rand() * ld;
+        lights +=
+          '<span class="festive-spruce__light" style="--x:' + f(lx) + '%;--y:' + f(ly) + '%;--s:' + f(ls) + 'px;--c:' + lc +
+          ';--dur:' + f(ld) + 's;--delay:' + f(ldelay) + 's"></span>';
+      }
+    }
+    for (var q = 0; q < 8; q++) {
+      var qx = 12 + rand() * 76;
+      var qy = 6 + rand() * 78;
+      var qs = 3.2 + rand() * 2.8;
+      var qc = palette[Math.floor(rand() * palette.length)];
+      var qd = 2.8 + rand() * 2.6;
+      var qdelay = -rand() * qd;
+      lights +=
+        '<span class="festive-spruce__light" style="--x:' + f(qx) + '%;--y:' + f(qy) + '%;--s:' + f(qs) + 'px;--c:' + qc +
+        ';--dur:' + f(qd) + 's;--delay:' + f(qdelay) + 's"></span>';
+    }
+    out += lights;
+
+    var baubles = [
+      { x: 36, y: 27, s: 6.0, kind: 'gold', dur: 7.6, delay: -1.2 },
+      { x: 58, y: 33, s: 5.4, kind: 'ruby', dur: 8.8, delay: -3.4 },
+      { x: 44, y: 45, s: 6.4, kind: 'gold', dur: 8.2, delay: -0.8 },
+      { x: 65, y: 54, s: 5.8, kind: 'ruby', dur: 9.4, delay: -4.0 },
+      { x: 39, y: 63, s: 6.8, kind: 'gold', dur: 9.0, delay: -2.2 },
+      { x: 60, y: 74, s: 6.2, kind: 'ruby', dur: 8.4, delay: -5.1 }
+    ];
+    for (var b = 0; b < baubles.length; b++) {
+      var bauble = baubles[b];
+      out +=
+        '<span class="festive-spruce__bauble' + (bauble.kind === 'ruby' ? ' festive-spruce__bauble--ruby' : '') +
+        '" style="--x:' + f(bauble.x) + '%;--y:' + f(bauble.y) + '%;--s:' + f(bauble.s) + '%;--dur:' + f(bauble.dur) +
+        's;--delay:' + f(bauble.delay) + 's"></span>';
+    }
+
+    out +=
+      '<div class="festive-spruce__drift"></div>' +
+      '<div class="festive-spruce__star"></div>' +
+      '</div>';
+    return out;
+  }
+
   function buildSideMarkup() {
     return (
       '<div class="festive-side__veil"></div>' +
+      buildSpruceMarkup() +
       '<div class="festive-branch"></div>' +
       '<div class="festive-sprig festive-sprig--one"></div>' +
       '<div class="festive-sprig festive-sprig--two"></div>' +
@@ -251,7 +320,7 @@
     );
   }
 
-  /* ---------- B. light snow ---------- */
+  /* ---------- B. three-layer snow ---------- */
   function snowLimitForWidth(width) {
     return (Number(width) || 0) < 768 ? SNOW_MOBILE_MAX : SNOW_MAX;
   }
@@ -263,16 +332,50 @@
     var flakes = '';
 
     for (var i = 0; i < total; i++) {
-      var size = (mobile ? 1.8 : 2.2) + rand() * (mobile ? 3.0 : 3.8);
-      var blur = rand() * (mobile ? 1.8 : 2.6);
-      var opacity = clamp((mobile ? 0.18 : 0.22) + rand() * (mobile ? 0.34 : 0.38), 0.1, 0.8);
-      var dur = 10 + rand() * 12;
+      var mod = i % 5;
+      var near = mod === 4;
+      var mid = mod === 2 || mod === 3;
+      var size;
+      var opacity;
+      var blur;
+      var dur;
+      var sway;
+      var z;
+      var kind;
+      if (near) {
+        size = 6 + rand() * 2;
+        opacity = 0.78 + rand() * 0.14;
+        blur = 0.35 + rand() * 0.45;
+        dur = 9 + rand() * 5;
+        sway = 36 + rand() * 32;
+        z = 3;
+        kind = ' festive-snow__flake--near';
+      } else if (mid) {
+        size = 4 + rand() * 1.5;
+        opacity = 0.68 + rand() * 0.18;
+        blur = 0.18 + rand() * 0.34;
+        dur = 13 + rand() * 7;
+        sway = 24 + rand() * 24;
+        z = 2;
+        kind = ' festive-snow__flake--mid';
+      } else {
+        size = 2 + rand();
+        opacity = 0.55 + rand() * 0.2;
+        blur = 0.08 + rand() * 0.24;
+        dur = 20 + rand() * 10;
+        sway = 14 + rand() * 16;
+        z = 1;
+        kind = ' festive-snow__flake--far';
+      }
+      if (mobile) sway *= 0.72;
       var delay = -rand() * dur;
-      var sway1 = rand() * (mobile ? 48 : 72) - (mobile ? 24 : 36);
-      var sway2 = rand() * (mobile ? 76 : 110) - (mobile ? 38 : 55);
       var x = rand() * 100;
+      var svg = near ? '' : FLAKE_SVG;
 
-      flakes += '<span class="festive-snow__flake" style="--x:' + f(x) + '%;--size:' + f(size) + 'px;--blur:' + f(blur) + 'px;--opacity:' + f(opacity) + ';--dur:' + f(dur) + 's;--delay:' + f(delay) + 's;--sway1:' + f(sway1) + 'px;--sway2:' + f(sway2) + 'px">' + FLAKE_SVG + '</span>';
+      flakes +=
+        '<span class="festive-snow__flake' + kind + '" style="--x:' + f(x) + '%;--size:' + f(size) + 'px;--blur:' + f(blur) +
+        'px;--opacity:' + f(opacity) + ';--dur:' + f(dur) + 's;--delay:' + f(delay) + 's;--sway:' + f(sway) + 'px;--z:' + z +
+        '">' + svg + '</span>';
     }
 
     return flakes;
@@ -294,12 +397,21 @@
 
   function readSnowLevel() {
     var raw = localStorageGet(SNOW_KEY);
+    var version = localStorageGet(SNOW_VERSION_KEY);
     if (raw === null || raw === undefined || raw === '') {
       localStorageSet(SNOW_KEY, SNOW_DEFAULT);
+      localStorageSet(SNOW_VERSION_KEY, SNOW_VERSION);
       return SNOW_DEFAULT;
     }
     var value = parseInt(raw, 10);
     if (!isFinite(value)) return SNOW_DEFAULT;
+    if (version !== SNOW_VERSION) {
+      localStorageSet(SNOW_VERSION_KEY, SNOW_VERSION);
+      if (value === 35) {
+        localStorageSet(SNOW_KEY, SNOW_DEFAULT);
+        return SNOW_DEFAULT;
+      }
+    }
     return clamp(value, SNOW_MIN, SNOW_MAX);
   }
 
@@ -356,166 +468,43 @@
     renderSnow(false);
   }
 
-  /* ---------- C. Web Audio: "Spirit of the Season", 3/4, 108 BPM ---------- */
-  function midiToFreq(midi) {
-    return 440 * Math.pow(2, (midi - 69) / 12);
-  }
-
-  function makeImpulse(ctx) {
-    var seconds = 2.4;
-    var rate = ctx.sampleRate;
-    var length = Math.max(1, Math.floor(rate * seconds));
-    var buffer = ctx.createBuffer(2, length, rate);
-    var rand = seededRandom(0xA0D10);
-    for (var channel = 0; channel < 2; channel++) {
-      var data = buffer.getChannelData(channel);
-      for (var i = 0; i < length; i++) {
-        var decay = Math.pow(1 - i / length, 2.8);
-        data[i] = (rand() * 2 - 1) * decay * 0.52;
+  /* ---------- C. Music: the real "Spirit of the Season" recording ---------- */
+  function resolveMusicUrl() {
+    if (typeof document === 'undefined') return '';
+    var script = document.currentScript;
+    if (!script) {
+      var scripts = document.getElementsByTagName('script');
+      for (var i = scripts.length - 1; i >= 0; i--) {
+        if (scripts[i].src && scripts[i].src.indexOf('festive.js') !== -1) {
+          script = scripts[i];
+          break;
+        }
       }
     }
-    return buffer;
-  }
-
-  function ensureAudioGraph(ctx) {
-    var input = ctx.createGain();
-    input.gain.value = 0.94;
-
-    var filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 4600;
-    filter.Q.value = 0.42;
-
-    var compressor = ctx.createDynamicsCompressor();
-    compressor.threshold.value = -18;
-    compressor.knee.value = 24;
-    compressor.ratio.value = 2.2;
-    compressor.attack.value = 0.01;
-    compressor.release.value = 0.36;
-
-    var dry = ctx.createGain();
-    dry.gain.value = 0.90;
-
-    var master = ctx.createGain();
-    master.gain.value = MASTER_GAIN;
-
-    input.connect(filter);
-    filter.connect(compressor);
-    compressor.connect(dry);
-    dry.connect(master);
-
-    try {
-      var convolver = ctx.createConvolver();
-      convolver.buffer = makeImpulse(ctx);
-      var wet = ctx.createGain();
-      wet.gain.value = 0.22;
-      compressor.connect(convolver);
-      convolver.connect(wet);
-      wet.connect(master);
-    } catch (ignore) {}
-
-    master.connect(ctx.destination);
-    AUDIO.input = input;
-    AUDIO.master = master;
-  }
-
-  function createAudioContext() {
-    var Ctor = window.AudioContext || window.webkitAudioContext;
-    if (!Ctor) return null;
-    try {
-      var ctx = new Ctor();
-      ensureAudioGraph(ctx);
-      return ctx;
-    } catch (error) {
-      return null;
+    if (script && script.src) {
+      return script.src.replace(/[^/]*$/, '') + 'festive/' + MUSIC_FILE;
     }
+    return '/assets/festive/' + MUSIC_FILE;
   }
 
-  function scheduleTone(ctx, type, freq, at, peak, attack, decay) {
-    if (!AUDIO.input) return;
-    var osc = ctx.createOscillator();
-    var gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, at);
-    gain.gain.setValueAtTime(0.0001, at);
-    gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), at + attack);
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + attack + decay);
-    osc.connect(gain);
-    gain.connect(AUDIO.input);
-    osc.start(at);
-    osc.stop(at + attack + decay + 0.08);
-  }
-
-  /* Celesta + music box: a sine fundamental with a quiet triangle an octave up. */
-  function scheduleBell(ctx, midi, at, beats, velocity) {
-    var freq = midiToFreq(midi);
-    var v = velocity === undefined ? 1 : velocity;
-    var peak = 0.42 * v;
-    scheduleTone(ctx, 'sine', freq, at, peak, NOTE_ATTACK, NOTE_DECAY);
-    scheduleTone(ctx, 'triangle', freq * 2, at, peak * 0.22, NOTE_ATTACK, NOTE_DECAY);
-  }
-
-  /* Low, warm waltz support on the first beat: bass + a close chord. */
-  function scheduleBass(ctx, midi, at, velocity) {
-    var v = velocity === undefined ? 1 : velocity;
-    scheduleTone(ctx, 'sine', midiToFreq(midi), at, 0.15 * v, 0.06, 1.9);
-    scheduleTone(ctx, 'triangle', midiToFreq(midi - 12), at, 0.055 * v, 0.07, 1.9);
-  }
-
-  function scheduleChord(ctx, chord, at, gain, attack, decay) {
-    for (var i = 0; i < chord.tones.length; i++) {
-      var freq = midiToFreq(chord.tones[i]);
-      scheduleTone(ctx, 'sine', freq, at, gain * (i === 0 ? 1.0 : 0.82), attack, decay);
-      scheduleTone(ctx, 'triangle', freq, at, gain * 0.22, attack, decay);
-    }
-  }
-
-  function scheduleBar(ctx, bar, barStart, barIndex) {
-    var chord = CHORDS[bar.chord];
-    if (!chord) return;
-
-    // The warm lower-note accompaniment lands on beat one.
-    scheduleBass(ctx, chord.bass, barStart, 0.95);
-    scheduleChord(ctx, chord, barStart, 0.052, 0.07, 1.9);
-
-    // A light "pah-pah" on beats two and three; the B section is carried by
-    // the running eighth notes instead, so it stays transparent.
-    if (bar.kind !== 'b') {
-      scheduleChord(ctx, chord, barStart + BEAT, 0.022, 0.05, 1.0);
-      scheduleChord(ctx, chord, barStart + BEAT * 2, 0.020, 0.05, 1.0);
-      var sparkleNote = chord.sparkle[barIndex % chord.sparkle.length];
-      scheduleBell(ctx, sparkleNote, barStart + BEAT * 2, 0.5, 0.30);
-    }
-
-    var cursor = barStart;
-    for (var n = 0; n < bar.notes.length; n++) {
-      var note = bar.notes[n];
-      var velocity = note[2] === undefined ? 1 : note[2];
-      scheduleBell(ctx, note[0], cursor, note[1], velocity);
-      cursor += note[1] * BEAT;
-    }
-  }
-
-  function scheduleCycle(ctx, start) {
-    var cursor = start;
-    for (var i = 0; i < BARS.length; i++) {
-      scheduleBar(ctx, BARS[i], cursor, i);
-      cursor += BEATS_PER_BAR * BEAT;
-    }
-    return cursor - start;
-  }
-
-  function scheduleLoop() {
-    if (!musicPlaying || !AUDIO.ctx) return;
-    var ctx = AUDIO.ctx;
-    var start = AUDIO.nextStart || (ctx.currentTime + 0.12);
-    if (start < ctx.currentTime + 0.06) start = ctx.currentTime + 0.06;
-    var duration = scheduleCycle(ctx, start);
-    AUDIO.nextStart = start + duration;
-    AUDIO.timer = window.setTimeout(function () {
-      AUDIO.timer = null;
-      scheduleLoop();
-    }, Math.max(600, (duration - 1.0) * 1000));
+  function ensureMusicAudio() {
+    if (AUDIO.el) return AUDIO.el;
+    if (typeof document === 'undefined' || !document.createElement) return null;
+    var audio = document.createElement('audio');
+    audio.preload = 'none';
+    audio.loop = true;
+    audio.volume = MUSIC_VOLUME;
+    audio.setAttribute('data-festive-audio', '');
+    audio.setAttribute('aria-hidden', 'true');
+    audio.style.display = 'none';
+    audio.src = resolveMusicUrl();
+    audio.addEventListener('error', function () {
+      musicPlaying = false;
+      syncMusicButton();
+    });
+    document.body.appendChild(audio);
+    AUDIO.el = audio;
+    return audio;
   }
 
   function syncMusicButton() {
@@ -531,75 +520,32 @@
 
   function startMusic() {
     if (!state || musicPlaying) return;
-    if (AUDIO.closeTimer) {
-      window.clearTimeout(AUDIO.closeTimer);
-      AUDIO.closeTimer = null;
-    }
-    if (AUDIO.ctx) {
-      try { AUDIO.ctx.close(); } catch (ignore) {}
-      AUDIO.ctx = null;
-      AUDIO.input = null;
-      AUDIO.master = null;
-    }
-    var ctx = createAudioContext();
-    if (!ctx) return;
-    AUDIO.ctx = ctx;
-    musicPlaying = true;
-    if (ctx.resume) {
-      try {
-        var resumed = ctx.resume();
-        if (resumed && resumed.catch) resumed.catch(function () {});
-      } catch (ignore) {}
-    }
-    var now = ctx.currentTime;
-    if (AUDIO.master) {
-      try {
-        AUDIO.master.gain.cancelScheduledValues(now);
-        AUDIO.master.gain.setValueAtTime(0.0001, now);
-        AUDIO.master.gain.exponentialRampToValueAtTime(MASTER_GAIN, now + 0.7);
-      } catch (ignore) {
-        AUDIO.master.gain.value = MASTER_GAIN;
+    var audio = ensureMusicAudio();
+    if (!audio) return;
+    try {
+      audio.volume = MUSIC_VOLUME;
+      if (audio.ended) audio.currentTime = 0;
+      var playResult = audio.play();
+      musicPlaying = true;
+      syncMusicButton();
+      if (playResult && playResult.catch) {
+        playResult.catch(function () {
+          musicPlaying = false;
+          syncMusicButton();
+        });
       }
+    } catch (error) {
+      musicPlaying = false;
+      syncMusicButton();
     }
-    AUDIO.nextStart = now + 0.18;
-    scheduleLoop();
-    syncMusicButton();
   }
 
   function stopMusic() {
     musicPlaying = false;
-    if (AUDIO.timer) {
-      window.clearTimeout(AUDIO.timer);
-      AUDIO.timer = null;
+    if (AUDIO.el) {
+      try { AUDIO.el.pause(); } catch (ignore) {}
     }
-    AUDIO.nextStart = 0;
     syncMusicButton();
-
-    var ctx = AUDIO.ctx;
-    if (!ctx) return;
-    if (AUDIO.closeTimer) {
-      window.clearTimeout(AUDIO.closeTimer);
-      AUDIO.closeTimer = null;
-    }
-    var now = ctx.currentTime;
-    if (AUDIO.master) {
-      try {
-        var gain = AUDIO.master.gain;
-        gain.cancelScheduledValues(now);
-        gain.setValueAtTime(Math.max(0.0001, gain.value), now);
-        gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
-      } catch (ignore) {}
-    }
-    AUDIO.closeTimer = window.setTimeout(function () {
-      AUDIO.closeTimer = null;
-      if (musicPlaying) return;
-      if (AUDIO.ctx === ctx) {
-        try { ctx.close(); } catch (ignore) {}
-        AUDIO.ctx = null;
-        AUDIO.input = null;
-        AUDIO.master = null;
-      }
-    }, 850);
   }
 
   function toggleMusic() {
@@ -864,26 +810,9 @@
     });
   }
 
-  function validateBars() {
-    for (var i = 0; i < BARS.length; i++) {
-      var bar = BARS[i];
-      var total = 0;
-      for (var n = 0; n < bar.notes.length; n++) total += bar.notes[n][1];
-      if (Math.abs(total - BEATS_PER_BAR) > 0.001) {
-        throw new Error('Festive waltz bar ' + i + ' has ' + total + ' beats instead of ' + BEATS_PER_BAR);
-      }
-      if (!CHORDS[bar.chord]) throw new Error('Festive waltz bar ' + i + ' uses an unknown chord');
-    }
-    if (BARS.length !== BARS_IN_LOOP) {
-      throw new Error('Festive waltz has ' + BARS.length + ' bars instead of ' + BARS_IN_LOOP);
-    }
-    return true;
-  }
-
   function boot() {
     state = readState();
     snowLevel = readSnowLevel();
-    validateBars();
     applyRootState(state);
     buildLayer();
     buildPanel();
@@ -909,27 +838,22 @@
     module.exports = {
       STORAGE_KEY: STORAGE_KEY,
       SNOW_KEY: SNOW_KEY,
+      SNOW_VERSION_KEY: SNOW_VERSION_KEY,
       SNOW_COUNT: SNOW_COUNT,
       SNOW_DEFAULT: SNOW_DEFAULT,
       SNOW_MIN: SNOW_MIN,
       SNOW_MAX: SNOW_MAX,
       SNOW_MOBILE_MAX: SNOW_MOBILE_MAX,
-      MASTER_GAIN: MASTER_GAIN,
-      NOTE_ATTACK: NOTE_ATTACK,
-      NOTE_DECAY: NOTE_DECAY,
-      BEAT: BEAT,
-      BEATS_PER_BAR: BEATS_PER_BAR,
-      BARS_IN_LOOP: BARS_IN_LOOP,
-      THEME: THEME,
-      CHORDS: CHORDS,
-      BARS: BARS,
+      MUSIC_FILE: MUSIC_FILE,
+      MUSIC_VOLUME: MUSIC_VOLUME,
       I18N: I18N,
       parseStoredState: parseStoredState,
       snowLimitForWidth: snowLimitForWidth,
       buildSnowMarkup: buildSnowMarkup,
       buildTwinkleMarkup: buildTwinkleMarkup,
       buildSideMarkup: buildSideMarkup,
-      validateBars: validateBars
+      buildSpruceMarkup: buildSpruceMarkup,
+      resolveMusicUrl: resolveMusicUrl
     };
   }
 })();

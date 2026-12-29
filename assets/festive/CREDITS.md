@@ -6,6 +6,7 @@
   to 16:9, slightly darkened, sharpened and converted to WebP for this site.
 - **Pine branches, sprigs, ornaments and Rosa garlands:** procedurally rendered
   for this project by `tools/fetch_festive_assets.py`; no third-party artwork.
-- **Melody:** “Spirit of the Season” by Alan Silvestri (from *The Polar Express*).
-  The in-page Web Audio arrangement is a short, quiet 3/4 music-box reading for
-  the festive mode; the composition remains the copyright of its owners.
+- **Music:** “Spirit of the Season” by Alan Silvestri (from *The Polar Express*),
+  supplied by the site owner as `spirit-of-the-season.mp3` and played only after
+  the visitor presses the music button. The recording and composition remain the
+  copyright of their owners.

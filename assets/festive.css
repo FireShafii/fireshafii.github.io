@@ -148,8 +148,8 @@ html.festive-on footer {
   inset: 0;
   z-index: 6;
   background:
-    linear-gradient(180deg, rgba(4, 3, 2, .10) 0%, transparent 24%, transparent 74%, rgba(4, 3, 2, .30) 100%),
-    linear-gradient(90deg, rgba(4, 3, 2, .10) 0%, transparent 22%);
+    linear-gradient(180deg, rgba(4, 3, 2, .06) 0%, transparent 22%, transparent 76%, rgba(4, 3, 2, .14) 100%),
+    linear-gradient(90deg, rgba(4, 3, 2, .08) 0%, transparent 20%);
 }
 .festive-branch {
   position: absolute;
@@ -237,6 +237,154 @@ html.festive-on footer {
   animation-delay: -1.2s;
 }
 
+/* C2. Snow-covered Christmas trees: real pine boughs layered into a full fir. */
+.festive-spruce {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: -3vh;
+  width: clamp(300px, 32vw, 480px);
+  height: min(90vh, 880px);
+  transform: translateX(-50%);
+}
+.festive-spruce__glow {
+  position: absolute;
+  z-index: 0;
+  inset: -6% -16%;
+  background: radial-gradient(ellipse at 50% 52%, rgba(255, 186, 92, .18) 0%, rgba(255, 160, 70, .07) 42%, rgba(255, 160, 70, 0) 70%);
+}
+.festive-spruce__core {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  clip-path: polygon(50% 0%, 97% 98%, 3% 98%);
+  background:
+    radial-gradient(50% 26% at 50% 8%, rgba(46, 104, 68, .85) 0%, rgba(46, 104, 68, 0) 70%),
+    repeating-linear-gradient(104deg, rgba(255, 255, 255, .028) 0 2px, rgba(255, 255, 255, 0) 2px 7px),
+    linear-gradient(90deg, #07170f 0%, #103321 26%, #1b4b30 50%, #103321 74%, #07170f 100%);
+}
+.festive-spruce__trunk {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 0;
+  width: 6%;
+  height: 12%;
+  transform: translateX(-50%);
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(90deg, #1c1108 0%, #4a2f1c 45%, #2a1a0e 70%, #120b06 100%);
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, .6);
+}
+.festive-spruce__tier {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: var(--top);
+  width: var(--w);
+  height: 0;
+  transform: translateX(-50%);
+}
+.festive-spruce__bough {
+  position: absolute;
+  top: 0;
+  width: 56%;
+  aspect-ratio: 720 / 468;
+  background-image: url("festive/branch-sprig.webp");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  opacity: .98;
+}
+.festive-spruce__bough--left {
+  right: 50%;
+  transform-origin: 100% 22%;
+  transform: scaleX(-1) rotate(var(--rot, 0deg));
+}
+.festive-spruce__bough--right {
+  left: 50%;
+  transform-origin: 0% 22%;
+  transform: rotate(var(--rot, 0deg));
+}
+.festive-spruce__bough::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .9) 0%, rgba(235, 247, 255, .55) 12%, rgba(235, 247, 255, .18) 28%, rgba(235, 247, 255, 0) 44%);
+  -webkit-mask-image: url("festive/branch-sprig.webp");
+  mask-image: url("festive/branch-sprig.webp");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  opacity: .85;
+}
+.festive-spruce__snow {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  background-repeat: no-repeat;
+  opacity: .96;
+}
+.festive-spruce__light {
+  position: absolute;
+  z-index: 5;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, #fff 0%, var(--c) 38%, rgba(255, 255, 255, 0) 74%);
+  box-shadow: 0 0 5px 1px var(--c), 0 0 12px 2px rgba(255, 200, 110, .35);
+  opacity: .85;
+  animation: festiveBulb var(--dur, 4s) ease-in-out var(--delay, 0s) infinite alternate;
+  will-change: transform, opacity;
+}
+.festive-spruce__bauble {
+  position: absolute;
+  z-index: 6;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  aspect-ratio: 420 / 620;
+  background-image: url("festive/ornament-gold.webp");
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: contain;
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 5px 7px rgba(0, 0, 0, .45));
+  animation: festiveSway var(--dur, 8s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+.festive-spruce__bauble--ruby {
+  background-image: url("festive/ornament-ruby.webp");
+}
+.festive-spruce__drift {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: -3%;
+  width: 96%;
+  height: 13%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, .92) 0%, rgba(232, 245, 255, .68) 34%, rgba(220, 236, 248, .26) 60%, rgba(220, 236, 248, 0) 78%);
+  filter: blur(2px);
+}
+.festive-spruce__star {
+  position: absolute;
+  z-index: 7;
+  left: 50%;
+  top: -2%;
+  width: 13%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  background: radial-gradient(circle at 50% 42%, #fffbe8 0%, #ffe6a0 34%, #ffc24d 68%, #c47a12 100%);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  filter: drop-shadow(0 0 8px rgba(255, 214, 120, .85)) drop-shadow(0 0 24px rgba(255, 170, 60, .55));
+  animation: festiveStar 5.2s ease-in-out infinite alternate;
+}
+
 /* D. Thin Rosa garland across the very top edge. */
 .festive-garland {
   position: fixed;
@@ -253,7 +401,7 @@ html.festive-on footer {
   pointer-events: none;
 }
 
-/* E. Light snow across the page. */
+/* E. Bright three-layer snow across the page. */
 .festive-snow {
   position: fixed;
   inset: 0;
@@ -267,16 +415,31 @@ html.festive-on footer {
   left: var(--x);
   width: var(--size);
   height: var(--size);
-  color: #FFF8E1;
-  opacity: var(--opacity, .45);
+  border-radius: 50%;
+  color: #FFFFFF;
+  opacity: var(--opacity, .8);
   filter: blur(var(--blur, 0px));
+  box-shadow: 0 0 6px rgba(255, 255, 255, .65), 0 0 14px rgba(230, 243, 255, .38);
+  z-index: var(--z, 1);
   animation: festiveFall var(--dur, 14s) linear var(--delay, 0s) infinite;
   will-change: transform, opacity;
+}
+.festive-snow__flake--far { color: #E6F3FF; }
+.festive-snow__flake--mid { color: #FFFFFF; }
+.festive-snow__flake--far,
+.festive-snow__flake--mid {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .92) 0%, rgba(255, 255, 255, .38) 36%, rgba(230, 243, 255, 0) 72%);
+}
+.festive-snow__flake--near {
+  background: radial-gradient(circle at 50% 48%, #FFFFFF 0%, #FFFFFF 28%, rgba(230, 243, 255, .92) 48%, rgba(230, 243, 255, .48) 68%, rgba(230, 243, 255, 0) 100%);
+  box-shadow: 0 0 6px rgba(255, 255, 255, .65), 0 0 16px rgba(230, 243, 255, .5);
+  filter: blur(var(--blur, .35px));
 }
 .festive-snow__flake svg {
   display: block;
   width: 100%;
   height: 100%;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, .8));
 }
 
 /* Compact header toggle next to the language switch. */
@@ -621,6 +784,9 @@ html.festive-off .festive-panel-toggle { display: none; }
   .festive-garland,
   .festive-swag,
   .festive-ornament,
+  .festive-spruce__bauble,
+  .festive-spruce__light,
+  .festive-spruce__star,
   .festive-snow__flake { animation: none !important; }
   .festive-bg__glow-item { opacity: var(--opacity, .4); transform: none; }
   .festive-snow { display: none; }
@@ -645,6 +811,14 @@ html.festive-off .festive-panel-toggle { display: none; }
   from { transform: rotate(-1.1deg); }
   to   { transform: rotate(1.3deg); }
 }
+@keyframes festiveBulb {
+  from { opacity: .5; transform: scale(.78); }
+  to   { opacity: 1; transform: scale(1.16); }
+}
+@keyframes festiveStar {
+  from { opacity: .86; transform: translateX(-50%) scale(.96); }
+  to   { opacity: 1; transform: translateX(-50%) scale(1.05); }
+}
 @keyframes festivePanelIn {
   from { opacity: 0; transform: translateY(-7px) scale(.985); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
@@ -654,14 +828,31 @@ html.festive-off .festive-panel-toggle { display: none; }
     transform: translate3d(0, -12vh, 0) rotate(0deg);
     opacity: 0;
   }
-  10% { opacity: var(--opacity, .45); }
-  50% {
-    transform: translate3d(var(--sway1, 0px), 50vh, 0) rotate(180deg);
-    opacity: var(--opacity, .45);
+  5% { opacity: var(--opacity, .8); }
+  12.5% {
+    transform: translate3d(calc(var(--sway, 30px) * 0.7071), 3.5vh, 0) rotate(45deg);
   }
-  90% { opacity: var(--opacity, .45); }
+  25% {
+    transform: translate3d(var(--sway, 30px), 19vh, 0) rotate(90deg);
+  }
+  37.5% {
+    transform: translate3d(calc(var(--sway, 30px) * 0.7071), 34.5vh, 0) rotate(135deg);
+  }
+  50% {
+    transform: translate3d(0, 50vh, 0) rotate(180deg);
+  }
+  62.5% {
+    transform: translate3d(calc(var(--sway, 30px) * -0.7071), 65.5vh, 0) rotate(225deg);
+  }
+  75% {
+    transform: translate3d(calc(var(--sway, 30px) * -1), 81vh, 0) rotate(270deg);
+  }
+  87.5% {
+    transform: translate3d(calc(var(--sway, 30px) * -0.7071), 96.5vh, 0) rotate(315deg);
+  }
+  95% { opacity: var(--opacity, .8); }
   100% {
-    transform: translate3d(var(--sway2, 0px), 112vh, 0) rotate(360deg);
+    transform: translate3d(0, 112vh, 0) rotate(360deg);
     opacity: 0;
   }
 }
