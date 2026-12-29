@@ -29,7 +29,7 @@
     {
       id: 'drift',
       label: 'Stick drift fix / Hall-effect sensors',
-      price: 20,
+      price: 39,
       defaultDevice: 'gamepad',
       terms: {
         gamepad: 'from 40 min',
@@ -52,7 +52,7 @@
     {
       id: 'port',
       label: 'HDMI / Type-C charging port repair',
-      price: 35,
+      price: 79,
       defaultDevice: 'ps5',
       terms: {
         ps5: 'same day',
@@ -65,7 +65,7 @@
     {
       id: 'screen',
       label: 'Screen / button / battery repair',
-      price: 30,
+      price: 49,
       defaultDevice: 'switch',
       terms: {
         switch: 'same day',
@@ -76,7 +76,7 @@
     {
       id: 'firmware',
       label: 'Firmware / chip installation',
-      price: 35,
+      price: 49,
       defaultDevice: 'ps5',
       terms: {
         ps5: 'same day',

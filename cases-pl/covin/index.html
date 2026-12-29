@@ -1234,12 +1234,12 @@
     <!-- "After rain" background: car beaded with raindrops -->
     <div class="hero-photo hero-photo-rain" aria-hidden="true">
       <img id="heroRainPhoto" src="images/hero-before.webp" alt="" draggable="false" onerror="this.classList.add('img-missing')">
-      <span class="ph-label">Zdjęcie: images/hero-before.webp</span>
+      <span class="ph-label">Zdjęcie: auto przed myciem</span>
     </div>
     <!-- "After COVIN" background: images/hero-after.webp -->
     <div class="hero-photo hero-photo-clean" aria-hidden="true">
       <img id="heroCleanPhoto" src="images/hero-after.webp" alt="" draggable="false" onerror="this.classList.add('img-missing')">
-      <span class="ph-label">Zdjęcie: images/hero-after.webp</span>
+      <span class="ph-label">Zdjęcie: auto po myciu</span>
     </div>
 
     <div class="photo-scrim" aria-hidden="true"></div>
@@ -1453,11 +1453,11 @@
 
           <div class="ba-slider" id="baSlider" aria-label="Porównanie przed i po">
             <!-- "After" — bottom layer -->
-            <div class="ba-ph ph-after"><span id="baAfterPh">images/wash-after.webp</span></div>
+            <div class="ba-ph ph-after"><span id="baAfterPh">Po</span></div>
             <img loading="lazy" decoding="async" class="ba-img" id="baAfter" src="images/wash-after.webp" alt="Efekt po myciu w COVIN" draggable="false" onerror="this.classList.add('img-missing')">
             <!-- "Before" — top clipped layer -->
             <div class="ba-before-wrap">
-              <div class="ba-ph ph-before"><span id="baBeforePh">images/wash-before.webp</span></div>
+              <div class="ba-ph ph-before"><span id="baBeforePh">Przed</span></div>
               <img loading="lazy" decoding="async" class="ba-img" id="baBefore" src="images/wash-before.webp" alt="Samochód przed myciem" draggable="false" onerror="this.classList.add('img-missing')">
             </div>
             <div class="ba-handle" id="baHandle" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-orientation="horizontal">
@@ -1644,7 +1644,7 @@
                 <path d="M12 48h32" opacity=".6"/>
                 <path d="M20 24c1-1.5 3-2 4-1M28 23c1.5-1 3.5-.5 4 1" opacity=".7"/>
               </svg>
-              <span>images/lounge-coffee.webp</span>
+              <span>Poczekalnia</span>
             </div>
             <img loading="lazy" decoding="async" class="lounge-img" id="loungeImg" src="images/lounge-coffee.webp" alt="Przytulna poczekalnia: darmowa kawa, herbata i słodycze" draggable="false" onerror="this.classList.add('img-missing')">
           </div>
@@ -1679,9 +1679,8 @@
             <path d="M60 150 C140 130 190 190 252 216 S420 260 470 336" stroke="rgba(255,168,0,.14)" stroke-width="3" fill="none"/>
             <path d="M140 122 C200 150 220 180 252 216" stroke="rgba(255,255,255,.09)" stroke-width="2" stroke-dasharray="4 7" fill="none"/>
             <path d="M320 252 C380 268 420 286 458 322" stroke="rgba(255,255,255,.09)" stroke-width="2" stroke-dasharray="4 7" fill="none"/>
-            <!-- City watermarks: they don't overlap the pins or addresses -->
+            <!-- City watermark: it doesn't overlap the pins or addresses -->
             <text x="164" y="56" fill="rgba(255,255,255,.32)" font-size="16" font-weight="800" letter-spacing="6" font-family="Manrope, sans-serif">WARSZAWA</text>
-            <text x="508" y="46" text-anchor="end" fill="rgba(255,255,255,.32)" font-size="16" font-weight="800" letter-spacing="6" font-family="Manrope, sans-serif">PRAGA</text>
 
             <g class="map-pin" data-loc="m2" tabindex="0" role="button" aria-label="Warszawa, Wola — ul. Wolska 84">
               <circle class="pin-ring" cx="140" cy="122" r="24"/>
@@ -2167,8 +2166,8 @@
           t.classList.toggle('is-active', on);
           t.setAttribute('aria-selected', String(on));
         });
-        baAfterPh.textContent = c.after;
-        baBeforePh.textContent = c.before;
+        baAfterPh.textContent = 'Po';
+        baBeforePh.textContent = 'Przed';
         baAfter.classList.remove('img-missing');
         baBefore.classList.remove('img-missing');
         baAfter.src = c.after;

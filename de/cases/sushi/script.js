@@ -22,7 +22,7 @@
 
   /* ---------- Catalog ---------- */
   const PRODUCTS = [
-    { id: 1, cat: "sets", name: "Großes Verkaufsset", weight: 1100, price: 44.90,
+    { id: 1, cat: "sets", name: "Großes Verkaufsset", weight: 1100, price: 45.00,
       badges: ["hit"], desc: "24 Stück: Philadelphia, Dragon, Lachs-Tempura, California, Baked Roll und Maki.",
       img: "img/photo-1579871494447-9811cf80d66c.webp" },
     { id: 2, cat: "sets", name: "Philadelphia-Party-Set", weight: 960, price: 34.90,

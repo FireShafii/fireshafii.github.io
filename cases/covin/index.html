@@ -1237,12 +1237,12 @@
     <!-- Фон «После дождя»: машина в каплях дождя -->
     <div class="hero-photo hero-photo-rain" aria-hidden="true">
       <img id="heroRainPhoto" src="images/hero-before.webp" alt="" draggable="false" onerror="this.classList.add('img-missing')">
-      <span class="ph-label">Фото: images/hero-before.webp</span>
+      <span class="ph-label">Фото: авто до мойки</span>
     </div>
     <!-- Фон «После COVIN»: images/hero-after.webp -->
     <div class="hero-photo hero-photo-clean" aria-hidden="true">
       <img id="heroCleanPhoto" src="images/hero-after.webp" alt="" draggable="false" onerror="this.classList.add('img-missing')">
-      <span class="ph-label">Фото: images/hero-after.webp</span>
+      <span class="ph-label">Фото: авто после мойки</span>
     </div>
 
     <div class="photo-scrim" aria-hidden="true"></div>
@@ -1456,11 +1456,11 @@
 
           <div class="ba-slider" id="baSlider" aria-label="Сравнение до и после">
             <!-- «После» — нижний слой -->
-            <div class="ba-ph ph-after"><span id="baAfterPh">images/wash-after.webp</span></div>
+            <div class="ba-ph ph-after"><span id="baAfterPh">После</span></div>
             <img loading="lazy" decoding="async" class="ba-img" id="baAfter" src="images/wash-after.webp" alt="Результат после мойки COVIN" draggable="false" onerror="this.classList.add('img-missing')">
             <!-- «До» — верхний обрезанный слой -->
             <div class="ba-before-wrap">
-              <div class="ba-ph ph-before"><span id="baBeforePh">images/wash-before.webp</span></div>
+              <div class="ba-ph ph-before"><span id="baBeforePh">До</span></div>
               <img loading="lazy" decoding="async" class="ba-img" id="baBefore" src="images/wash-before.webp" alt="Автомобиль до мойки" draggable="false" onerror="this.classList.add('img-missing')">
             </div>
             <div class="ba-handle" id="baHandle" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-orientation="horizontal">
@@ -1647,7 +1647,7 @@
                 <path d="M12 48h32" opacity=".6"/>
                 <path d="M20 24c1-1.5 3-2 4-1M28 23c1.5-1 3.5-.5 4 1" opacity=".7"/>
               </svg>
-              <span>images/lounge-coffee.webp</span>
+              <span>Зона ожидания</span>
             </div>
             <img loading="lazy" decoding="async" class="lounge-img" id="loungeImg" src="images/lounge-coffee.webp" alt="Уютная зона отдыха: бесплатный кофе, чай и конфеты" draggable="false" onerror="this.classList.add('img-missing')">
           </div>
@@ -2168,8 +2168,8 @@
           t.classList.toggle('is-active', on);
           t.setAttribute('aria-selected', String(on));
         });
-        baAfterPh.textContent = c.after;
-        baBeforePh.textContent = c.before;
+        baAfterPh.textContent = 'После';
+        baBeforePh.textContent = 'До';
         baAfter.classList.remove('img-missing');
         baBefore.classList.remove('img-missing');
         baAfter.src = c.after;
