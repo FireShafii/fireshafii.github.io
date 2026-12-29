@@ -1,7 +1,7 @@
 /* Festive mode — clean night fields, the market photo inside the central glass,
    canvas snow and the real recording.
    State: localStorage "festive_mode" ("1" default; "0" = off),
-          localStorage "festive_snow_level" (15..130, default 65),
+          localStorage "festive_snow_level" (0..130, default 65; 0 = no snow),
           localStorage "festive_music_volume" (0..100, default 55).
    The forest, ornaments and photo are local files in assets/festive/.
    "Spirit of the Season" plays from the local MP3 and starts only on a click. */
@@ -12,7 +12,7 @@
   var SNOW_KEY = 'festive_snow_level';
   var SNOW_VERSION_KEY = 'festive_snow_version';
   var SNOW_VERSION = '3';
-  var SNOW_MIN = 15;
+  var SNOW_MIN = 0;
   var SNOW_MAX = 130;
   var SNOW_DEFAULT = 65;
   var SNOW_COUNT = SNOW_DEFAULT;
@@ -217,7 +217,9 @@
   }
 
   function buildSnowParticles(count) {
-    var total = clamp(Number(count) || SNOW_DEFAULT, SNOW_MIN, SNOW_MAX);
+    var numeric = Number(count);
+    if (!isFinite(numeric)) numeric = SNOW_DEFAULT;
+    var total = clamp(numeric, SNOW_MIN, SNOW_MAX);
     var farCount = Math.floor(total * 0.4);
     var midCount = Math.floor(total * 0.4);
     var nearCount = total - farCount - midCount;
@@ -288,7 +290,7 @@
     SNOWFX.ctx = ctx;
     if (ctx) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (SNOWFX.count) SNOWFX.flakes = buildSnowParticles(SNOWFX.count);
+      SNOWFX.flakes = buildSnowParticles(SNOWFX.count);
     }
   }
 
@@ -387,6 +389,11 @@
   }
 
   function startSnow() {
+    if (effectiveSnowLevel() <= 0) {
+      stopSnow();
+      clearSnowCanvas();
+      return;
+    }
     if (SNOWFX.running || !SNOWFX.canvas) return;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (!SNOWFX.ctx) resizeSnowCanvas();
@@ -402,6 +409,10 @@
       window.cancelAnimationFrame(SNOWFX.raf);
       SNOWFX.raf = 0;
     }
+  }
+
+  function clearSnowCanvas() {
+    if (SNOWFX.ctx) SNOWFX.ctx.clearRect(0, 0, SNOWFX.width, SNOWFX.height);
   }
 
   function initSnowCanvas() {
@@ -500,6 +511,12 @@
     if (!force && snowRenderedCount === count) return;
     snowRenderedCount = count;
     setSnowCount(count);
+    if (count <= 0) {
+      stopSnow();
+      clearSnowCanvas();
+    } else if (state) {
+      startSnow();
+    }
   }
 
   function updateSnowForViewport() {
@@ -594,7 +611,9 @@
   }
 
   function handleSnowInput(event) {
-    var value = clamp(parseInt(event.target.value, 10) || SNOW_DEFAULT, SNOW_MIN, currentSnowMax());
+    var value = parseInt(event.target.value, 10);
+    if (!isFinite(value)) value = SNOW_DEFAULT;
+    value = clamp(value, SNOW_MIN, currentSnowMax());
     snowLevel = value;
     localStorageSet(SNOW_KEY, value);
     syncSnowControls();
