@@ -1,7 +1,8 @@
 /* Festive mode — clean night fields, the market photo inside the central glass,
    canvas snow and the real recording.
    State: localStorage "festive_mode" ("1" default; "0" = off),
-          localStorage "festive_snow_level" (15..130, default 65).
+          localStorage "festive_snow_level" (15..130, default 65),
+          localStorage "festive_music_volume" (0..100, default 55).
    The forest, ornaments and photo are local files in assets/festive/.
    "Spirit of the Season" plays from the local MP3 and starts only on a click. */
 (function () {
@@ -17,6 +18,11 @@
   var SNOW_COUNT = SNOW_DEFAULT;
   var MUSIC_FILE = 'spirit-of-the-season.mp3';
   var MUSIC_VOLUME = 0.55;
+  var MUSIC_VOLUME_KEY = 'festive_music_volume';
+  var MUSIC_VOLUME_DEFAULT = Math.round(MUSIC_VOLUME * 100);
+  var MUSIC_VOLUME_MIN = 0;
+  var MUSIC_VOLUME_MAX = 100;
+  var MUSIC_VOLUME_STEP = 5;
   var PHOTO_PAGE = 'https://commons.wikimedia.org/wiki/File:2025_Krak%C3%B3w_jarmark_bo%C5%BConarodzeniowy_13.jpg';
 
   var I18N = {
@@ -31,6 +37,8 @@
       musicOn: '🎵 Играет',
       musicAriaOff: 'Включить мелодию «Spirit of the Season»',
       musicAriaOn: 'Выключить мелодию «Spirit of the Season»',
+      volumeLabel: '🔊 Громкость',
+      volumeAria: 'Громкость мелодии',
       musicTitle: 'Spirit of the Season',
       musicMeta: 'Spirit of the Season · Alan Silvestri · The Polar Express',
       photoCredit: 'Фото: Zala · CC BY-SA 4.0',
@@ -47,6 +55,8 @@
       musicOn: '🎵 Playing',
       musicAriaOff: 'Play “Spirit of the Season”',
       musicAriaOn: 'Stop “Spirit of the Season”',
+      volumeLabel: '🔊 Volume',
+      volumeAria: 'Music volume',
       musicTitle: 'Spirit of the Season',
       musicMeta: 'Spirit of the Season · Alan Silvestri · The Polar Express',
       photoCredit: 'Photo: Zala · CC BY-SA 4.0',
@@ -63,6 +73,8 @@
       musicOn: '🎵 Gra',
       musicAriaOff: 'Włącz „Spirit of the Season”',
       musicAriaOn: 'Zatrzymaj „Spirit of the Season”',
+      volumeLabel: '🔊 Głośność',
+      volumeAria: 'Głośność muzyki',
       musicTitle: 'Spirit of the Season',
       musicMeta: 'Spirit of the Season · Alan Silvestri · The Polar Express',
       photoCredit: 'Zdjęcie: Zala · CC BY-SA 4.0',
@@ -79,6 +91,8 @@
       musicOn: '🎵 Läuft',
       musicAriaOff: '„Spirit of the Season“ abspielen',
       musicAriaOn: '„Spirit of the Season“ stoppen',
+      volumeLabel: '🔊 Lautstärke',
+      volumeAria: 'Musiklautstärke',
       musicTitle: 'Spirit of the Season',
       musicMeta: 'Spirit of the Season · Alan Silvestri · The Polar Express',
       photoCredit: 'Foto: Zala · CC BY-SA 4.0',
@@ -113,6 +127,7 @@
   var musicPlaying = false;
   var snowLevel = SNOW_DEFAULT;
   var snowRenderedCount = 0;
+  var musicVolume = MUSIC_VOLUME_DEFAULT;
 
   function f(value) {
     return Number(value).toFixed(2);
@@ -432,6 +447,17 @@
     return clamp(value, SNOW_MIN, SNOW_MAX);
   }
 
+  function readMusicVolume() {
+    var raw = localStorageGet(MUSIC_VOLUME_KEY);
+    if (raw === null || raw === undefined || raw === '') {
+      localStorageSet(MUSIC_VOLUME_KEY, MUSIC_VOLUME_DEFAULT);
+      return MUSIC_VOLUME_DEFAULT;
+    }
+    var value = parseInt(raw, 10);
+    if (!isFinite(value)) return MUSIC_VOLUME_DEFAULT;
+    return clamp(value, MUSIC_VOLUME_MIN, MUSIC_VOLUME_MAX);
+  }
+
   function currentSnowMax() {
     return snowLimitForWidth();
   }
@@ -453,6 +479,19 @@
     if (output) {
       output.value = String(value);
       output.textContent = String(value);
+    }
+  }
+
+  function syncMusicVolumeControls() {
+    var range = document.getElementById('festiveMusicVolumeRange');
+    var output = document.getElementById('festiveMusicVolumeValue');
+    if (!range) return;
+    var value = clamp(musicVolume, MUSIC_VOLUME_MIN, MUSIC_VOLUME_MAX);
+    range.value = String(value);
+    range.setAttribute('aria-valuetext', String(value) + '%');
+    if (output) {
+      output.value = String(value) + '%';
+      output.textContent = String(value) + '%';
     }
   }
 
@@ -494,7 +533,7 @@
     var audio = document.createElement('audio');
     audio.preload = 'none';
     audio.loop = true;
-    audio.volume = MUSIC_VOLUME;
+    audio.volume = currentMusicVolume();
     audio.setAttribute('data-festive-audio', '');
     audio.setAttribute('aria-hidden', 'true');
     audio.style.display = 'none';
@@ -524,7 +563,7 @@
     var audio = ensureMusicAudio();
     if (!audio) return;
     try {
-      audio.volume = MUSIC_VOLUME;
+      audio.volume = currentMusicVolume();
       if (audio.ended) audio.currentTime = 0;
       var playResult = audio.play();
       musicPlaying = true;
@@ -560,6 +599,24 @@
     localStorageSet(SNOW_KEY, value);
     syncSnowControls();
     renderSnow(false);
+  }
+
+  function currentMusicVolume() {
+    return clamp(musicVolume, MUSIC_VOLUME_MIN, MUSIC_VOLUME_MAX) / 100;
+  }
+
+  function applyMusicVolume() {
+    if (!AUDIO.el) return;
+    try { AUDIO.el.volume = currentMusicVolume(); } catch (ignore) {}
+  }
+
+  function handleMusicVolumeInput(event) {
+    var value = parseInt(event.target.value, 10);
+    if (!isFinite(value)) value = MUSIC_VOLUME_DEFAULT;
+    musicVolume = clamp(value, MUSIC_VOLUME_MIN, MUSIC_VOLUME_MAX);
+    localStorageSet(MUSIC_VOLUME_KEY, musicVolume);
+    applyMusicVolume();
+    syncMusicVolumeControls();
   }
 
   /* ---------- mini-panel under the header trigger ---------- */
@@ -660,6 +717,11 @@
       '<button type="button" class="festive-panel__music" id="festiveMusicToggle" data-festive-music aria-pressed="false">' +
         '<span class="festive-panel__music-label">' + t.musicOff + '</span>' +
       '</button>' +
+      '<label class="festive-panel__row festive-panel__row--volume" for="festiveMusicVolumeRange">' +
+        '<span class="festive-panel__label">' + t.volumeLabel + '</span>' +
+        '<output class="festive-panel__value" id="festiveMusicVolumeValue" for="festiveMusicVolumeRange">' + MUSIC_VOLUME_DEFAULT + '%</output>' +
+      '</label>' +
+      '<input class="festive-panel__range festive-panel__range--volume" id="festiveMusicVolumeRange" data-festive-volume type="range" min="' + MUSIC_VOLUME_MIN + '" max="' + MUSIC_VOLUME_MAX + '" step="' + MUSIC_VOLUME_STEP + '" value="' + MUSIC_VOLUME_DEFAULT + '" aria-label="' + t.volumeAria + '">' +
       '<span class="festive-panel__track">' + t.musicMeta + '</span>' +
       '<a class="festive-panel__credit" href="' + PHOTO_PAGE + '" target="_blank" rel="noopener noreferrer">' + t.photoCredit + '</a>' +
       '<button type="button" class="festive-panel__off" data-festive-off>' + t.turnOff + '</button>';
@@ -758,6 +820,12 @@
       snowLevel = readSnowLevel();
       syncSnowControls();
       renderSnow(false);
+      return;
+    }
+    if (event.key === MUSIC_VOLUME_KEY) {
+      musicVolume = readMusicVolume();
+      applyMusicVolume();
+      syncMusicVolumeControls();
     }
   }
 
@@ -784,6 +852,9 @@
 
     var snowRange = document.getElementById('festiveSnowRange');
     if (snowRange) snowRange.addEventListener('input', handleSnowInput);
+
+    var volumeRange = document.getElementById('festiveMusicVolumeRange');
+    if (volumeRange) volumeRange.addEventListener('input', handleMusicVolumeInput);
 
     var musicButton = document.getElementById('festiveMusicToggle');
     if (musicButton) musicButton.addEventListener('click', toggleMusic);
@@ -812,6 +883,7 @@
   function boot() {
     state = readState();
     snowLevel = readSnowLevel();
+    musicVolume = readMusicVolume();
     applyRootState(state);
     buildLayer();
     buildPanel();
@@ -819,6 +891,7 @@
     updateSnowForViewport();
     syncToggle(state);
     syncMusicButton();
+    syncMusicVolumeControls();
     syncPanelAvailability();
     setPanelOpen(false);
     bindEvents();
@@ -845,6 +918,10 @@
       SNOW_MAX: SNOW_MAX,
       MUSIC_FILE: MUSIC_FILE,
       MUSIC_VOLUME: MUSIC_VOLUME,
+      MUSIC_VOLUME_KEY: MUSIC_VOLUME_KEY,
+      MUSIC_VOLUME_DEFAULT: MUSIC_VOLUME_DEFAULT,
+      MUSIC_VOLUME_MIN: MUSIC_VOLUME_MIN,
+      MUSIC_VOLUME_MAX: MUSIC_VOLUME_MAX,
       I18N: I18N,
       parseStoredState: parseStoredState,
       snowLimitForWidth: snowLimitForWidth,

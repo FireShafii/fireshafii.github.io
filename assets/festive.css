@@ -39,8 +39,8 @@ html.festive-on .festive-snow {
 
 /* A. Deep night background. On wide screens the full-screen layer becomes the
    winter forest photograph behind the side fields; the market photo is never
-   full-screen. winter-forest.webp is a composite of two Unsplash photographs:
-   snow forest by Sergey (@iam_os) and decorated spruce by Wonderlane. */
+   full-screen. winter-forest.webp is a 1920x1080 composite of two Unsplash
+   photographs: snow forest by Sergey (@iam_os) and decorated spruce by Wonderlane. */
 .festive-bg {
   position: fixed;
   inset: 0;
@@ -67,9 +67,7 @@ html.festive-on .festive-snow {
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    filter: blur(2.5px) brightness(0.75);
-    transform: scale(1.015);
-    transform-origin: 50% 50%;
+    filter: blur(0.8px) brightness(0.75);
   }
   .festive-bg::after { display: block; }
 }
@@ -314,6 +312,7 @@ html.festive-off .festive-toggle__icon {
   font-weight: 700;
   line-height: 1.35;
 }
+.festive-panel__row--volume { margin-top: 12px; }
 .festive-panel__value {
   display: inline-block;
   min-width: 30px;
@@ -340,6 +339,7 @@ html.festive-off .festive-toggle__icon {
   -webkit-appearance: none;
   appearance: none;
 }
+.festive-panel__range--volume { margin-bottom: 0; }
 .festive-panel__range::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 999px;
