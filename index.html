@@ -230,7 +230,7 @@
   .contact-list { display: flex; flex-direction: column; gap: 10px; }
   .contact-list a, .contact-list span { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); text-decoration: none; font-size: 14px; }
   .contact-list a:hover { border-color: #3a4656; }
-  .contact-list small { color: var(--muted); }
+  .contact-list small { min-width: 0; color: var(--muted); overflow-wrap: anywhere; }
   .qa { display: flex; flex-direction: column; gap: 14px; }
   .qa details { background: var(--bg-2); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
   .qa summary { cursor: pointer; font-weight: 700; font-size: 14.5px; }
