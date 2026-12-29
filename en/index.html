@@ -108,6 +108,7 @@
 
   /* projects */
   .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  #works { scroll-margin-top: 84px; }
   .filter { appearance: none; font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--bg-2); color: var(--muted); font-size: 13px; font-weight: 700; padding: 9px 16px; border-radius: 999px; white-space: nowrap; transition: color .2s, border-color .2s, background .2s, box-shadow .2s; }
   .filter:hover { color: var(--text); border-color: #3a4656; }
   .filter.is-active { color: #140b06; border-color: transparent; background: linear-gradient(135deg, var(--accent), #ff8a4c); box-shadow: 0 8px 20px rgba(255,107,53,.22); }
@@ -928,12 +929,22 @@
       });
     });
 
-    function fromHash() {
-      var cat = (location.hash || '').replace(/^#/, '').toLowerCase();
-      if (cat && valid[cat]) select(cat, false, false);
+    function scrollToWorks() {
+      var works = document.getElementById('works');
+      if (works) works.scrollIntoView({ block: 'start' });
     }
-    window.addEventListener('hashchange', fromHash);
-    fromHash();
+    function fromHash(scroll) {
+      var cat = (location.hash || '').replace(/^#/, '').toLowerCase();
+      if (cat && valid[cat]) {
+        select(cat, false, false);
+        if (scroll && cat !== 'all') {
+          if (document.readyState === 'complete') scrollToWorks();
+          else window.addEventListener('load', scrollToWorks, { once: true });
+        }
+      }
+    }
+    window.addEventListener('hashchange', function () { fromHash(true); });
+    fromHash(true);
   })();
   (function () {
     var sumEl = document.getElementById('calc-sum');
