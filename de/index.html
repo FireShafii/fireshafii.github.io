@@ -59,12 +59,15 @@
   .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.02em; }
   .logo-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #140b06; font-family: var(--mono); font-size: 14px; font-weight: 800; letter-spacing: -.06em; line-height: 1; }
   .logo span small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
-  nav { display: flex; gap: 22px; font-size: 14px; color: var(--muted); }
+  nav { display: flex; gap: 14px; font-size: 14px; color: var(--muted); }
   nav a { text-decoration: none; }
   nav a:hover { color: var(--text); }
   .bar-right { display: flex; align-items: center; gap: 10px; }
   .bar-right .btn-primary { white-space: nowrap; }
   .bar-right .header-contact { padding: 10px 14px; font-size: 13px; }
+  /* room for the festive toggle: keep the brand name, drop only the tagline */
+  .logo span small { display: none; }
+  .bar-right .btn-primary { padding: 10px 14px; font-size: 13px; }
   .lang-switch { position: relative; }
   .lang-trigger { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-2); color: var(--text); font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .04em; white-space: nowrap; cursor: pointer; }
   .lang-current { display: inline-flex; align-items: center; gap: 6px; }
@@ -267,7 +270,7 @@
   @media (max-width: 640px) {
     .bar-right .btn-primary, .bar-right .header-contact { display: none; }
   }
-  @media (max-width: 720px) {
+  @media (max-width: 960px) {
     .bar-right .header-contact { display: none; }
   }
   @media (max-width: 480px) {
@@ -391,6 +394,8 @@
   ]
 }
 </script>
+<link rel="stylesheet" href="../assets/festive.css">
+<script src="../assets/festive.js"></script>
 </head>
 
 <body>
@@ -421,6 +426,7 @@
           <li><a href="./" hreflang="de" lang="de" aria-current="page"><span>Deutsch</span><span class="code">DE</span></a></li>
         </ul>
       </div>
+      <button type="button" class="festive-toggle" id="festiveToggle" data-festive-toggle aria-pressed="true" aria-controls="festiveLayer" aria-label="Festlicher Modus" title="Festlicher Modus"><span class="festive-toggle__icon" aria-hidden="true">✨</span><span class="festive-toggle__label">Festlich</span></button>
 
       <a class="btn btn-primary" id="waHeader" href="https://wa.me/?text=Hallo%20Danil%2C%20ich%20habe%20Ihr%20Portfolio%20gesehen%20und%20interessiere%20mich%20f%C3%BCr%20eine%20Website%20f%C3%BCr%20mein%20Unternehmen.%20Bitte%20melden%20Sie%20sich%20bei%20mir." target="_blank" rel="noopener">Projekt anfragen</a>
       <a class="btn btn-ghost header-contact" id="mailHeader" href="mailto:globaltaser08@gmail.com?subject=Anfrage%20Website-Projekt&amp;body=Hallo%20Danil%2C%0D%0A%0D%0Aich%20habe%20Ihr%20Portfolio%20gesehen%20und%20interessiere%20mich%20f%C3%BCr%20eine%20Website%20f%C3%BCr%20mein%20Unternehmen.%0D%0A%0D%0ABitte%20melden%20Sie%20sich%20bei%20mir.%0D%0A%0D%0AViele%20Gr%C3%BC%C3%9Fe%0D%0A%5BName%5D">E-Mail</a>
