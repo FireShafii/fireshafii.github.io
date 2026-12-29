@@ -1,12 +1,11 @@
 # Festive asset credits
 
 - **Side background photograph (`winter-forest.webp`):**
-  [Light decoration in Marunouchi, Tokyo](https://commons.wikimedia.org/wiki/File:Light_decoration_in_Marunouchi,_Tokyo_(11153980263).jpg)
-  by **Takashi Hososhima**, via Wikimedia Commons and Flickr,
+  [In the winter forest](<https://commons.wikimedia.org/wiki/File:In_the_winter_forest_(5431146866).jpg>)
+  by **Randi Hausken**, via Wikimedia Commons,
   licensed under [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/).
-  The source is a double-exposure photograph with intentional bokeh; its top
-  portion was cropped to 16:9, resized to 2560×1440 and converted to WebP for
-  this site.
+  The original was cropped to 16:9, resized to 2560×1440 and converted to WebP
+  for this site.
 - **Central glass background (`christmas-square.webp`):**
   [File:2025 Kraków jarmark bożonarodzeniowy 13.jpg](https://commons.wikimedia.org/wiki/File:2025_Krak%C3%B3w_jarmark_bo%C5%BConarodzeniowy_13.jpg)
   by **Zala**, via Wikimedia Commons,

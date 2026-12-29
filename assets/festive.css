@@ -1,5 +1,5 @@
-/* Festive mode — a photographic golden Christmas boulevard behind the desktop side fields,
-   the market photo behind the central glass, and canvas snow.
+/* Festive mode — a snow-laden spruce forest at winter dusk behind the desktop
+   side fields, the market photo behind the central glass, and canvas snow.
    Used by /, /en/, /pl/, /de/; state lives on <html> (localStorage: festive_mode).
    Decorative files live in assets/festive/ and are referenced relative to this CSS. */
 :root {
@@ -37,11 +37,10 @@ html.festive-on .festive-snow {
   transition: opacity .6s ease, visibility 0s linear 0s;
 }
 
-/* A. Deep night background. On wide screens the full-screen layer becomes the
-   Marunouchi (Tokyo) illumination photograph behind the side fields; the market
-   photo is never full-screen. winter-forest.webp is a 2560x1440 crop of
-   "Light decoration in Marunouchi, Tokyo" by Takashi Hososhima (CC BY-SA 2.0),
-   a double exposure whose intentional bokeh gives the warm golden glow. */
+/* A. Deep winter-dusk background. On wide screens the full-screen layer becomes
+   a snow-laden spruce forest behind the side fields; the market photo is never
+   full-screen. winter-forest.webp is a 2560x1440 crop of "In the winter forest"
+   by Randi Hausken (CC BY-SA 2.0); the falling snow is drawn live on the canvas. */
 .festive-bg {
   position: fixed;
   inset: 0;
@@ -68,7 +67,7 @@ html.festive-on .festive-snow {
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    filter: blur(0.8px) brightness(0.75);
+    filter: brightness(0.52) contrast(1.06) saturate(0.85);
   }
   .festive-bg::after { display: block; }
 }
