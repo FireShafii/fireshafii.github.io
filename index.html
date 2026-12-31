@@ -178,13 +178,30 @@
   .step b { display: block; margin-bottom: 6px; }
   .step span { color: var(--muted); font-size: 13.5px; }
 
-  .price-table { width: 100%; border-collapse: collapse; overflow: hidden; border-radius: 16px; border: 1px solid var(--line); background: var(--bg-2); }
-  .price-table th, .price-table td { padding: 15px 18px; text-align: left; font-size: 14px; border-bottom: 1px solid var(--line); }
-  .price-table th { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: #0f1319; }
-  .price-table tr:last-child td { border-bottom: 0; }
-  .price-table td.price { font-weight: 800; white-space: nowrap; }
-  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .table-scroll .price-table { min-width: 456px; }
+  #calc { scroll-margin-top: 88px; }
+  .promo-banner { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 20px; padding: 14px 18px; border: 1px solid rgba(255,107,53,.45); border-radius: 14px; background: linear-gradient(100deg, rgba(255,107,53,.16), rgba(255,179,90,.05)); }
+  .promo-pill { flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 5px 10px; border-radius: 999px; background: var(--accent); color: #140b06; font-size: 13px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+  .promo-banner p { min-width: 0; color: #dbe4ee; font-size: 14px; line-height: 1.5; }
+  .promo-banner b { color: var(--accent-2); }
+  .plans { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; margin-bottom: 14px; }
+  .plan { display: flex; flex-direction: column; min-width: 0; padding: 22px; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); }
+  .plan.is-featured { border-color: rgba(255,107,53,.6); background: linear-gradient(180deg, rgba(255,107,53,.11), var(--bg-2) 46%); box-shadow: 0 18px 44px rgba(0,0,0,.22); }
+  .plan-badge { align-self: flex-start; display: inline-flex; padding: 5px 10px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .04em; line-height: 1.2; text-transform: uppercase; }
+  .plan.is-featured .plan-badge { border-color: rgba(255,107,53,.4); background: rgba(255,107,53,.12); color: var(--accent-2); }
+  .plan h3 { font-size: 20px; line-height: 1.2; letter-spacing: -.01em; margin-bottom: 8px; }
+  .plan-desc { color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+  .plan-kicker { margin-top: 16px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  .plan-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 3px 0 8px; }
+  .price-old { color: var(--muted); font-size: 17px; font-weight: 600; line-height: 1.2; text-decoration: line-through; text-decoration-thickness: 1.5px; white-space: nowrap; }
+  .price-new { color: var(--accent-2); font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; white-space: nowrap; }
+  .plan-note { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+  .plan-note b { color: var(--accent-2); }
+  .plan ul { display: grid; gap: 8px; margin: 16px 0 20px; padding: 0; list-style: none; }
+  .plan li { position: relative; padding-left: 18px; color: #c3cedb; font-size: 13.5px; line-height: 1.45; }
+  .plan li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--accent); font-weight: 800; }
+  .plan .btn { width: 100%; margin-top: auto; padding: 10px 16px; font-size: 13px; }
+  .plans-extra { margin: 0 0 26px; color: var(--muted); font-size: 12.5px; }
+  .plans-extra b { color: var(--text); }
 
   /* calculator */
   .calc { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
@@ -198,9 +215,10 @@
   .calc-option label { display: block; flex: 1; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); cursor: pointer; transition: border-color .2s, background .2s; }
   .calc-option label b { display: block; font-size: 14px; margin-bottom: 2px; }
   .calc-option label span { color: var(--muted); font-size: 12.5px; }
+  .calc-option label s { color: var(--muted); }
   .calc-option input:checked + label { border-color: var(--accent); background: rgba(255,107,53,.08); }
   .calc-option input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .calc-checks { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+  .calc-checks { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
   .calc-check { position: relative; }
   .calc-check input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
   .calc-check label { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); cursor: pointer; font-size: 13.5px; transition: border-color .2s, background .2s; }
@@ -251,6 +269,7 @@
     nav { display: none; }
     .bar-right .btn-primary { padding: 10px 14px; font-size: 13px; white-space: nowrap; }
     .benefits { grid-template-columns: 1fr; }
+    .plans { grid-template-columns: 1fr; }
     .calc-options { grid-template-columns: repeat(2, minmax(0,1fr)); }
     .calc-checks { grid-template-columns: 1fr; }
   }
@@ -769,11 +788,73 @@
   <section id="prices">
     <div class="wrap">
       <div class="section-head">
-        <div><h2>Ориентир по ценам</h2><p>Фиксирую точную цену и сроки до старта — без скрытых доплат.</p></div>
+        <div><h2>Тарифы и цены</h2><p>Фиксирую точную цену и сроки до старта — без скрытых доплат.</p></div>
       </div>
-      <div class="calc">
+      <div class="promo-banner" role="note">
+        <span class="promo-pill">−15%</span>
+        <p><b>Новогодняя скидка −15% на все тарифы</b> — действует до 1 января.</p>
+      </div>
+      <div class="plans">
+        <article class="plan">
+          <span class="plan-badge">Базовый · популярный</span>
+          <h3>Сайт с калькулятором под ключ</h3>
+          <p class="plan-desc">Лендинг с интерактивным расчётом стоимости и готовой формой заявки.</p>
+          <p class="plan-kicker">Новая цена с 1 января</p>
+          <div class="plan-price">
+            <s class="price-old">21 000 ₽</s>
+            <b class="price-new">18 000 ₽</b>
+          </div>
+          <p class="plan-note"><b>Цена до 1 января (−15%)</b> · оплата в 3 этапа по 6 000 ₽, старт без предоплаты.</p>
+          <ul>
+            <li>Лендинг 5–8 блоков + адаптив</li>
+            <li>Интерактивный калькулятор услуг</li>
+            <li>Форма заявки в Telegram / ВК</li>
+          </ul>
+          <a class="btn btn-ghost" href="#calc">Рассчитать стоимость</a>
+        </article>
+
+        <article class="plan is-featured">
+          <span class="plan-badge">Максимум заявок и SEO</span>
+          <h3>Полноценный многостраничный сайт</h3>
+          <p class="plan-desc">Флагманский формат для услуги или направления, где важны заявки и поиск.</p>
+          <p class="plan-kicker">Новая цена с 1 января</p>
+          <div class="plan-price">
+            <s class="price-old">50 000 ₽</s>
+            <b class="price-new">42 500 ₽</b>
+          </div>
+          <p class="plan-note"><b>Цена до 1 января (−15%)</b> · поэтапная оплата.</p>
+          <ul>
+            <li>Главная страница + отдельные страницы под каждую услугу или направление</li>
+            <li>Развёрнутый каталог / прайс с фильтрами</li>
+            <li>Интерактивный калькулятор расчёта</li>
+            <li>Формы заявок в ВК / Telegram / почту</li>
+            <li>Базовая SEO-структура под Яндекс и Google</li>
+          </ul>
+          <a class="btn btn-primary" href="#calc">Рассчитать стоимость</a>
+        </article>
+
+        <article class="plan">
+          <span class="plan-badge">Интеграции</span>
+          <h3>Telegram-бот / интеграции и доп. модули</h3>
+          <p class="plan-desc">Приём заявок, запись и уведомления — отдельно или в связке с сайтом.</p>
+          <p class="plan-kicker">Новая цена с 1 января</p>
+          <div class="plan-price">
+            <s class="price-old">8 235 ₽</s>
+            <b class="price-new">7 000 ₽</b>
+          </div>
+          <p class="plan-note"><b>Цена до 1 января (−15%)</b> · прежняя цена сохранена.</p>
+          <ul>
+            <li>Приём заявок и уведомления в Telegram</li>
+            <li>Интеграции с сайтом, ВК и доп. модулями</li>
+            <li>Сценарии записи, заказов и рассылок</li>
+          </ul>
+          <a class="btn btn-ghost" href="#calc">Рассчитать стоимость</a>
+        </article>
+      </div>
+      <p class="plans-extra">Дополнительно: <b>мини-лендинг — от 5 000 ₽</b>, <b>доработка / фикс — от 2 000 ₽</b>.</p>
+      <div class="calc" id="calc">
         <h2>Быстрый расчет стоимости</h2>
-        <p class="calc-sub">Выберите один или несколько типов проекта и опции — сумма обновится сразу. Это ориентир, точную цену зафиксирую после брифа.</p>
+        <p class="calc-sub">Выберите один или несколько типов проекта и опции — сумма обновится сразу. В расчёте — цены до 1 января со скидкой −15%; с 1 января действуют новые цены. Это ориентир, точную цену зафиксирую после брифа.</p>
 
         <div class="calc-group">
           <b>Тип проекта</b>
@@ -783,16 +864,16 @@
               <label for="calc-mini"><b>Мини-лендинг</b><span>1 экран + заявка · 5 000 ₽</span></label>
             </div>
             <div class="calc-option">
-              <input type="checkbox" name="calc-type" id="calc-landing" value="15000" checked>
-              <label for="calc-landing"><b>Лендинг под запуск</b><span>5–8 блоков + адаптив · 15 000 ₽</span></label>
+              <input type="checkbox" name="calc-type" id="calc-site" value="18000" checked>
+              <label for="calc-site"><b>Сайт с калькулятором под ключ</b><span>лендинг + расчёт · <s>21 000 ₽</s> 18 000 ₽ до 1 января</span></label>
             </div>
             <div class="calc-option">
-              <input type="checkbox" name="calc-type" id="calc-catalog" value="25000">
-              <label for="calc-catalog"><b>Сайт-визитка / каталог</b><span>3–5 страниц · 25 000 ₽</span></label>
+              <input type="checkbox" name="calc-type" id="calc-multipage" value="42500">
+              <label for="calc-multipage"><b>Полноценный многостраничный сайт</b><span>каталог + SEO · <s>50 000 ₽</s> 42 500 ₽ до 1 января</span></label>
             </div>
             <div class="calc-option">
               <input type="checkbox" name="calc-type" id="calc-bot" value="7000">
-              <label for="calc-bot"><b>Бот для Telegram или ВК</b><span>прием заявок + уведомления · 7 000 ₽</span></label>
+              <label for="calc-bot"><b>Telegram-бот / интеграции и доп. модули</b><span>заявки + уведомления · <s>8 235 ₽</s> 7 000 ₽ до 1 января</span></label>
             </div>
           </div>
           <span class="calc-hint" id="calc-hint" role="status" aria-live="polite">Нужен хотя бы один тип проекта</span>
@@ -801,10 +882,6 @@
         <div class="calc-group">
           <b>Дополнительные опции</b>
           <div class="calc-checks">
-            <div class="calc-check">
-              <input type="checkbox" id="calc-opt-calc" value="3000">
-              <label for="calc-opt-calc"><span class="t">Онлайн-калькулятор услуг на сайт</span><span class="p">+3 000 ₽</span></label>
-            </div>
             <div class="calc-check" id="calc-check-bot">
               <input type="checkbox" id="calc-opt-bot" value="5000">
               <label for="calc-opt-bot"><span class="t">Подключение бота к сайту (Telegram / ВК)</span><span class="p" id="calc-opt-bot-price">+5 000 ₽</span></label>
@@ -817,26 +894,14 @@
         </div>
 
         <div class="calc-total">
-          <b>Ориентировочная стоимость</b>
-          <span class="sum" id="calc-sum">15 000 ₽</span>
+          <b>Ориентировочная стоимость до 1 января</b>
+          <span class="sum" id="calc-sum">18 000 ₽</span>
         </div>
 
         <div class="calc-actions">
           <a class="btn btn-primary" id="calc-tg" href="https://t.me/FireShafi" target="_blank" rel="noopener">Обсудить в Telegram</a>
           <a class="btn btn-ghost" id="calc-vk" href="https://vk.me/fireshafi" target="_blank" rel="noopener">Написать в ВК</a>
         </div>
-      </div>
-      <div class="table-scroll">
-        <table class="price-table">
-          <thead><tr><th>Что</th><th>Что входит</th><th>Срок</th><th>Цена</th></tr></thead>
-          <tbody>
-            <tr><td><b>Мини-лендинг</b></td><td>1 экран + форма заявки + адаптив</td><td>1 день</td><td class="price">от 5 000 ₽</td></tr>
-            <tr><td><b>Лендинг под запуск</b></td><td>5–8 блоков, корзина/форма, уведомления в Telegram / ВК</td><td>2–3 дня</td><td class="price">от 15 000 ₽</td></tr>
-            <tr><td><b>Сайт-визитка</b></td><td>3–5 страниц, каталог, контакты, SEO-база</td><td>3–5 дней</td><td class="price">от 25 000 ₽</td></tr>
-            <tr><td><b>Доработка / фикс</b></td><td>По списку правок: вёрстка, скорость, мобильная</td><td>в день обращения</td><td class="price">от 2 000 ₽</td></tr>
-            <tr><td><b>Бот для Telegram и ВК под ключ</b></td><td>Меню, прием заявок/записи, уведомления админу</td><td>2–4 дня</td><td class="price">от 7 000 ₽</td></tr>
-          </tbody>
-        </table>
       </div>
     </div>
   </section>
@@ -857,7 +922,7 @@
         <div class="qa">
           <details open><summary>Чем отличается от конструкторов?</summary><p>Код — мой: сайт загружается быстрее, ничем не ограничен по дизайну, и вы получаете все файлы. Хостинг с бесплатным SSL подключаю сам.</p></details>
           <details><summary>Работаете в другом городе?</summary><p>Да, работаю удалённо по всей России. Переписка в Telegram или ВКонтакте — как вам удобнее.</p></details>
-          <details><summary>Предоплата?</summary><p>50% на старте, 50% после показа готового на хостинге. За файлы и права дополнительно не платите.</p></details>
+          <details><summary>Предоплата?</summary><p>На тарифе «Сайт с калькулятором под ключ» — 3 платежа по 6 000 ₽, старт без предоплаты. На многостраничном сайте и интеграциях — поэтапная оплата по согласованному плану.</p></details>
           <details><summary>Сколько ждать правок?</summary><p>Мелкие правки по тексту и ценам — в день обращения. Новые блоки — 1–2 дня, фиксируем в чате.</p></details>
         </div>
       </div>
@@ -1006,7 +1071,7 @@
       var typesText = typeNames.length ? typeNames.join(' + ') : 'тип не выбран';
       var optionsText = optionNames.length ? optionNames.join(', ') : 'без доп. опций';
       var sumText = total.toLocaleString('ru-RU');
-      var msg = 'Добрый день! Посчитал на сайте: ' + typesText + ', опции: ' + optionsText + '. Ориентир: ' + sumText + ' ₽. Хочу обсудить проект.';
+      var msg = 'Добрый день! Посчитал на сайте: ' + typesText + ', опции: ' + optionsText + '. Ориентир (цены до 1 января): ' + sumText + ' ₽. Хочу обсудить проект.';
       var encoded = encodeURIComponent(msg);
 
       if (tgEl) tgEl.href = 'https://t.me/FireShafi?text=' + encoded;
