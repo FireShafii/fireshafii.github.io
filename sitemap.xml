@@ -1,195 +1,51 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://fireshafii.github.io/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>https://fireshafi.ru/</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
-    <loc>https://fireshafii.github.io/en/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>https://fireshafi.ru/cases/apex-detailing/</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
-    <loc>https://fireshafii.github.io/pl/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>https://fireshafi.ru/cases/barbershop/</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
-    <loc>https://fireshafii.github.io/de/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>https://fireshafi.ru/cases/covin/</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
-    <loc>https://fireshafii.github.io/de/cases/apex-detailing/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>https://fireshafi.ru/cases/dashboard/</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
-    <loc>https://fireshafii.github.io/de/cases/auto-serwis-krakow/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>https://fireshafi.ru/cases/detailing/</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
-    <loc>https://fireshafii.github.io/de/cases/barbershop/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>https://fireshafi.ru/cases/food-is-good/</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
-    <loc>https://fireshafii.github.io/de/cases/covin/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>https://fireshafi.ru/cases/garage74/</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
-    <loc>https://fireshafii.github.io/de/cases/dashboard/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>https://fireshafi.ru/cases/legaltech-pm/</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
-    <loc>https://fireshafii.github.io/de/cases/detailing/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>https://fireshafi.ru/cases/pekarnya/</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
-    <loc>https://fireshafii.github.io/de/cases/gamer-help/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>https://fireshafi.ru/cases/stilyagi/</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
-    <loc>https://fireshafii.github.io/de/cases/legaltech-pm/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/de/cases/pekarnya/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/de/cases/stilyagi/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/de/cases/sushi/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases-en/apex-detailing/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases-en/auto-serwis-krakow/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases-en/barbershop/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases-en/covin/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases-en/dashboard/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases-en/detailing/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases-en/gamer-help/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases-en/legaltech-pm/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases-en/pekarnya/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases-en/stilyagi/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases-en/sushi/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases-pl/apex-detailing/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases-pl/auto-serwis-krakow/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases-pl/barbershop/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases-pl/covin/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases-pl/dashboard/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases-pl/detailing/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases-pl/gamer-help/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases-pl/legaltech-pm/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases-pl/pekarnya/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases-pl/stilyagi/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases-pl/sushi/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases/apex-detailing/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases/barbershop/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases/covin/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases/dashboard/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases/detailing/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases/food-is-good/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases/garage74/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases/legaltech-pm/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases/pekarnya/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases/stilyagi/</loc>
-    <lastmod>2026-12-27</lastmod>
-  </url>
-  <url>
-    <loc>https://fireshafii.github.io/cases/sushi/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <loc>https://fireshafi.ru/cases/sushi/</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
 </urlset>
