@@ -1103,10 +1103,17 @@
         typeInputs.forEach(function (i) { i.checked = i === target; });
         optChecks.forEach(function (c) { c.checked = false; });
         recalc();
-        if (history.pushState && location.hash !== '#calc') {
-          try { history.pushState(null, '', '#calc'); } catch (err) {}
+        if (calcEl) {
+          var rect = calcEl.getBoundingClientRect();
+          var viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+          var isVisible = rect.top < viewportHeight && rect.bottom > 0;
+          if (!isVisible) {
+            if (history.pushState && location.hash !== '#calc') {
+              try { history.pushState(null, '', '#calc'); } catch (err) {}
+            }
+            calcEl.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+          }
         }
-        if (calcEl) calcEl.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
       });
     });
 
