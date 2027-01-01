@@ -280,7 +280,7 @@
     SNOWFX.canvas = canvas;
     var width = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1440);
     var height = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 900);
-    var dpr = Math.max(1, Number(window.devicePixelRatio) || 1);
+    var dpr = Math.min(1.5, Math.max(1, Number(window.devicePixelRatio) || 1));
     SNOWFX.width = width;
     SNOWFX.height = height;
     SNOWFX.dpr = dpr;
@@ -313,8 +313,12 @@
     ctx.translate(x, y);
     ctx.rotate(flake.angle);
     ctx.strokeStyle = 'rgba(255,255,255,0.92)';
-    ctx.shadowBlur = 6;
-    ctx.shadowColor = 'rgba(255,255,255,0.6)';
+    /* A translucent disc gives the flake a soft glow without a canvas shadow,
+       which is one of the most expensive per-frame paints. */
+    ctx.fillStyle = 'rgba(255,255,255,0.07)';
+    ctx.beginPath();
+    ctx.arc(0, 0, flake.r * 1.45, 0, Math.PI * 2);
+    ctx.fill();
     ctx.lineWidth = Math.max(0.9, flake.r * 0.11);
     ctx.lineCap = 'round';
     for (var arm = 0; arm < 6; arm++) {
@@ -360,22 +364,19 @@
       }
       var x = flake.x + Math.sin(time * flake.swaySpeed + flake.phase) * flake.sway;
       if (flake.kind === 'far') {
-        ctx.save();
-        ctx.shadowBlur = 0;
         ctx.fillStyle = 'rgba(255,255,255,0.7)';
         ctx.beginPath();
         ctx.arc(x, flake.y, flake.r, 0, Math.PI * 2);
         ctx.fill();
-        ctx.restore();
       } else if (flake.kind === 'mid') {
-        ctx.save();
-        ctx.shadowBlur = 4;
-        ctx.shadowColor = 'rgba(255,255,255,0.6)';
+        ctx.fillStyle = 'rgba(255,255,255,0.09)';
+        ctx.beginPath();
+        ctx.arc(x, flake.y, flake.r * 2.1, 0, Math.PI * 2);
+        ctx.fill();
         ctx.fillStyle = 'rgba(240,248,255,0.85)';
         ctx.beginPath();
         ctx.arc(x, flake.y, flake.r, 0, Math.PI * 2);
         ctx.fill();
-        ctx.restore();
       } else {
         drawNearSnowflake(ctx, flake, x, flake.y);
       }
@@ -896,6 +897,15 @@
 
     window.addEventListener('load', function () {
       if (panelOpen) positionPanel();
+    });
+
+    /* Keep a hidden tab from painting snow in the background. */
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        stopSnow();
+      } else if (state) {
+        startSnow();
+      }
     });
   }
 
